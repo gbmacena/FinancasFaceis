@@ -21,6 +21,12 @@ export interface Expense {
   endDate?: string;
 }
 
+export interface Entry {
+  uuid: string;
+  valueInCents: number;
+  date: string;
+}
+
 export enum CategoryType {
   Alimentação = "Alimentação",
   Transporte = "Transporte",

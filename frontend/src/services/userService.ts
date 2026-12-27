@@ -1,5 +1,5 @@
 import api from "./api";
-import { User, Expense } from "../types";
+import { User, Entry, Expense } from "../types";
 
 const userService = {
   register: async (
@@ -34,6 +34,7 @@ const userService = {
     filters?: { month?: string; title?: string; category?: string }
   ): Promise<{
     user: User;
+    entries: Entry[];
     expenses: Expense[];
   }> => {
     const response = await api.get(`/api/users/${userId}/dashboard`, {

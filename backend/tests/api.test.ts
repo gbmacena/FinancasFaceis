@@ -108,7 +108,16 @@ test("0,10 + 0,20 - 0,30 dá saldo zero, em centavos", async () => {
     });
   }
   await createExpense(user, { valueInCents: 30 });
-  assert.deepEqual((await dashboard(user, "2026-01")).user, {
+  const january = await dashboard(user, "2026-01");
+  assert.deepEqual(
+    january.entries.map((entry: { valueInCents: number; date: string }) => [entry.date.slice(0, 10), entry.valueInCents]),
+    [
+      ["2026-01-01", 20],
+      ["2026-01-01", 10],
+    ],
+  );
+  assert.deepEqual((await dashboard(user, "2026-02")).entries, []);
+  assert.deepEqual(january.user, {
     name: "Teste",
     incomeInCents: 30,
     expensesInCents: 30,

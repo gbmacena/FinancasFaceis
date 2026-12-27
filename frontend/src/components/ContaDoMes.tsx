@@ -1,11 +1,23 @@
 import { CSSProperties } from "react";
 import { TriangleAlertIcon } from "lucide-react";
+import type { Comparacao } from "@/utils/extrato";
 import { formatCurrency, formatNumber } from "@/utils/formatCurrency";
 
 interface ContaDoMesProps {
   entradas: number;
   gastos: number;
   saldo: number;
+  comparacao?: Comparacao | null;
+}
+
+function frase({ mes, ateODia, diferenca }: Comparacao) {
+  const quanto =
+    diferenca === 0
+      ? "o mesmo"
+      : `${formatCurrency(Math.abs(diferenca))} a ${diferenca > 0 ? "mais" : "menos"}`;
+  return ateODia === null
+    ? `Você gastou ${quanto} que em ${mes}.`
+    : `Até o dia ${ateODia}, você gastou ${quanto} que no mesmo período de ${mes}.`;
 }
 
 /** Largura do saldo em `em`, para o número caber na folha com qualquer valor. */
@@ -16,7 +28,12 @@ const larguraEmEm = (inteiro: string, negativo: boolean) => {
 };
 
 /** A conta armada: entradas, menos gastos, traço duplo, saldo. */
-export function ContaDoMes({ entradas, gastos, saldo }: ContaDoMesProps) {
+export function ContaDoMes({
+  entradas,
+  gastos,
+  saldo,
+  comparacao,
+}: ContaDoMesProps) {
   const negativo = saldo < 0;
   const [inteiro, centavos] = formatNumber(Math.abs(saldo)).split(",");
   const parte = entradas > 0 ? Math.round((gastos / entradas) * 100) : null;
@@ -71,6 +88,7 @@ export function ContaDoMes({ entradas, gastos, saldo }: ContaDoMesProps) {
             "Nenhuma entrada registrada neste mês."
           )}
         </dd>
+        {comparacao && <dd className="sm:text-right">{frase(comparacao)}</dd>}
       </div>
     </dl>
   );

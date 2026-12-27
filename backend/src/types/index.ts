@@ -47,6 +47,12 @@ export interface ExpenseListItem {
   date: Date;
 }
 
+export interface EntryListItem {
+  uuid: string;
+  valueInCents: number;
+  date: Date;
+}
+
 export interface DashboardResponse {
   user: {
     name: string;
@@ -54,6 +60,7 @@ export interface DashboardResponse {
     incomeInCents: number;
     expensesInCents: number;
   };
+  entries: EntryListItem[];
   expenses: ExpenseListItem[];
 }
 

@@ -4,7 +4,12 @@ import { toast } from "sonner";
 import userService from "@/services/userService";
 import transactionService from "@/services/transitionService";
 import { getItem } from "@/utils/storage";
-import { User, Expense, Category } from "@/types";
+import { User, Entry, Expense, Category } from "@/types";
+import {
+  type Comparacao,
+  compararComAnterior,
+  mesAnterior,
+} from "@/utils/extrato";
 import { DeleteConfirmationDialog } from "@/components/DeleteConfirmationDialog";
 
 export function useDashboard(categories: Category[]) {
@@ -16,7 +21,9 @@ export function useDashboard(categories: Category[]) {
     month: string;
     category: string | undefined;
     user: User;
+    entries: Entry[];
     expenses: Expense[];
+    comparacao: Comparacao | null;
   } | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -61,16 +68,27 @@ export function useDashboard(categories: Category[]) {
               ?.name
           : undefined;
 
-      const data = await userService.getDashboard(userId as string, {
-        month: formattedMonth,
-        title: activeSearchQuery,
-        category: selectedCategoryName || undefined,
-      });
+      const [data, anterior] = await Promise.all([
+        userService.getDashboard(userId, {
+          month: formattedMonth,
+          title: activeSearchQuery,
+          category: selectedCategoryName || undefined,
+        }),
+        // Se só o mês anterior falhar, o extrato aparece sem a comparação.
+        selectedCategoryName
+          ? null
+          : userService
+              .getDashboard(userId, { month: mesAnterior(formattedMonth) })
+              .catch(() => null),
+      ]);
       if (request !== lastRequest.current) return;
       setDashboardData({
         ...data,
         month: formattedMonth,
         category: selectedCategoryName,
+        comparacao:
+          anterior &&
+          compararComAnterior(formattedMonth, data.expenses, anterior.expenses),
       });
       setHasError(false);
       setIsLoading(false);

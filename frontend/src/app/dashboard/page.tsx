@@ -1,6 +1,7 @@
 "use client";
 
 import { DashboardCharts, type Destaque } from "@/components/DashboardCharts";
+import { DashboardEntries } from "@/components/DashboardEntries";
 import { DashboardError } from "@/components/DashboardError";
 import { DashboardExpenses } from "@/components/DashboardExpenses";
 import { DashboardFilters } from "@/components/DashboardFilters";
@@ -92,6 +93,7 @@ export default function DashboardPage() {
                 <DashboardSummary
                   user={dashboardData.user}
                   mes={dashboardData.month}
+                  comparacao={dashboardData.comparacao}
                 />
                 <div className="picote" />
                 <DashboardExpenses
@@ -104,6 +106,12 @@ export default function DashboardPage() {
                   onPrint={handlePrint}
                   onLimparCategoria={() => setSelectedCategory(null)}
                 />
+                {!dashboardData.category && (
+                  <DashboardEntries
+                    entries={dashboardData.entries}
+                    mes={dashboardData.month}
+                  />
+                )}
               </div>
             )}
 
@@ -114,6 +122,7 @@ export default function DashboardPage() {
               >
                 <DashboardCharts
                   expenses={dashboardData.expenses}
+                  comparacao={dashboardData.comparacao}
                   destaque={destaque}
                   fixado={fixado}
                   onDestaque={setPassando}

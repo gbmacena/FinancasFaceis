@@ -20,10 +20,13 @@ export interface ItemDoGrafico {
   id: string;
   nome: string;
   valor: number;
+  /** Linha pequena embaixo da barra. */
+  detalhe?: string;
 }
 
 interface GraficoBarrasProps {
   titulo: string;
+  legenda?: string;
   itens: ItemDoGrafico[];
   total: number;
   /** Barra com marca-texto agora. */
@@ -37,7 +40,9 @@ interface GraficoBarrasProps {
 }
 
 const FAIXA = 44;
+const FAIXA_COM_DETALHE = 64;
 const TINTA = "#14231b";
+const TINTA_2 = "#43544a";
 const MARCA = "#ffe14d";
 
 function caber(ctx: CanvasRenderingContext2D, texto: string, largura: number) {
@@ -68,6 +73,7 @@ const OPCOES: ChartOptions<"bar"> = {
 /** Barras em ordem, uma cor só, com nome e valor escritos sobre cada uma. */
 export function GraficoBarras({
   titulo,
+  legenda,
   itens,
   total,
   ativo = null,
@@ -79,10 +85,13 @@ export function GraficoBarras({
   const grafico = useRef<ChartJS<"bar", number[], string> | null>(null);
   const ativoRef = useRef<number>(-1);
   const totalRef = useRef(total);
+  const itensRef = useRef(itens);
+  const faixa = itens.some((item) => item.detalhe) ? FAIXA_COM_DETALHE : FAIXA;
 
   useEffect(() => {
     ativoRef.current = itens.findIndex((item) => item.id === ativo);
     totalRef.current = total;
+    itensRef.current = itens;
     grafico.current?.draw();
   }, [ativo, itens, total]);
 
@@ -117,6 +126,12 @@ export function GraficoBarras({
           ctx.font = `500 16px ${familia}`;
           ctx.textAlign = "left";
           ctx.fillText(caber(ctx, nome, sobra), chartArea.left + 2, y - 9);
+          const detalhe = itensRef.current[i]?.detalhe;
+          if (detalhe) {
+            ctx.fillStyle = TINTA_2;
+            ctx.font = `500 14px ${familia}`;
+            ctx.fillText(detalhe, chartArea.left + 2, y + 20);
+          }
         });
         ctx.restore();
       },
@@ -145,7 +160,10 @@ export function GraficoBarras({
       <h2 id={id} className="largo mb-3 text-2xl">
         {titulo}
       </h2>
-      <div className="relative" style={{ height: itens.length * FAIXA }}>
+      {legenda && (
+        <p className="-mt-2 mb-3 text-[0.9375rem] text-tinta-2">{legenda}</p>
+      )}
+      <div className="relative" style={{ height: itens.length * faixa }}>
         <Bar
           ref={grafico}
           aria-hidden="true"
@@ -156,12 +174,12 @@ export function GraficoBarras({
         {/* Ponteiro, toque e teclado ficam nestes botões, um por barra. */}
         <ul className="absolute inset-0">
           {itens.map((item) => (
-            <li key={item.id} style={{ height: FAIXA }}>
+            <li key={item.id} style={{ height: faixa }}>
               <button
                 type="button"
                 className="block size-full"
                 aria-pressed={item.id === fixado}
-                aria-label={`${item.nome}, ${formatCurrency(item.valor)}, ${parteDe(item.valor, total)} dos gastos. Marcar no extrato`}
+                aria-label={`${item.nome}, ${formatCurrency(item.valor)}, ${parteDe(item.valor, total)} dos gastos.${item.detalhe ? ` ${item.detalhe}.` : ""} Marcar no extrato`}
                 onPointerEnter={(e) =>
                   e.pointerType === "mouse" && onAtivo(item.id)
                 }

@@ -1,7 +1,12 @@
 import { ReactNode } from "react";
 import { Expense } from "@/types";
 import { formatNumber } from "@/utils/formatCurrency";
-import { nomeDaCategoria, separarParcela, somarGastos } from "@/utils/extrato";
+import {
+  nomeDaCategoria,
+  partesDaData,
+  separarParcela,
+  somarGastos,
+} from "@/utils/extrato";
 
 interface ExtratoTabelaProps {
   gastos: Expense[];
@@ -11,19 +16,6 @@ interface ExtratoTabelaProps {
   acoes?: (gasto: Expense) => ReactNode;
   notas?: Record<string, string>;
 }
-
-const partesDaData = (data: string) => {
-  const dia = new Date(data);
-  const formatar = (opcoes: Intl.DateTimeFormatOptions) =>
-    dia
-      .toLocaleDateString("pt-BR", { ...opcoes, timeZone: "UTC" })
-      .replace(".", "");
-  return {
-    dia: formatar({ day: "2-digit" }),
-    semana: formatar({ weekday: "short" }),
-    inteira: formatar({ day: "numeric", month: "long", year: "numeric" }),
-  };
-};
 
 export function ExtratoTabela({
   gastos,
