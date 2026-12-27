@@ -3,80 +3,84 @@
 import { Button } from "@/components/ui/button";
 import { PrinterIcon } from "lucide-react";
 import { DashboardTable } from "@/components/DashboardTable";
+import type { Destaque } from "@/components/DashboardCharts";
 import { Expense } from "@/types";
+import { nomeDoMes, plural } from "@/utils/extrato";
 
 interface DashboardExpensesProps {
   expenses: Expense[];
+  mes: string;
+  categoria?: string;
+  destaque: Destaque;
   onEdit: () => void;
   onRemove: (expense: Expense) => void;
   onPrint: () => void;
+  onLimparCategoria: () => void;
 }
 
 export function DashboardExpenses({
   expenses,
+  mes,
+  categoria,
+  destaque,
   onEdit,
   onRemove,
   onPrint,
+  onLimparCategoria,
 }: DashboardExpensesProps) {
   return (
-    <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 mb-8">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-white">Transações</h2>
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-slate-400">
-            {expenses.length} registros
-          </span>
-          {expenses.length > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="text-slate-300 border-slate-600 hover:bg-slate-800 hover:text-white gap-2"
-              onClick={onPrint}
-            >
-              <PrinterIcon className="w-4 h-4" />
-              <span className="max-sm:hidden">Imprimir</span>
-            </Button>
-          )}
-        </div>
-      </div>
-
+    <section aria-labelledby="gastos">
       {expenses.length > 0 ? (
-        <DashboardTable
-          expenses={expenses}
-          onEdit={onEdit}
-          onRemove={onRemove}
-        />
-      ) : (
-        <div className="text-center py-16">
-          <div className="w-20 h-20 bg-slate-800/50 rounded-full flex items-center justify-center mx-auto mb-4">
-            <span className="text-4xl">💸</span>
+        <>
+          <div className="margem flex min-h-17 flex-wrap items-center justify-between gap-3 py-3">
+            <h2 id="gastos" className="text-lg font-bold">
+              {plural(expenses.length, "gasto", "gastos")}
+              {categoria && ` em ${categoria}`}
+            </h2>
+            <Button variant="outline" onClick={onPrint}>
+              <PrinterIcon className="size-5" />
+              Imprimir
+            </Button>
           </div>
-          <p className="text-white text-xl font-bold mb-2">
-            Nenhuma despesa registrada
+          <DashboardTable
+            expenses={expenses}
+            mes={mes}
+            categoria={categoria}
+            destaque={destaque}
+            onEdit={onEdit}
+            onRemove={onRemove}
+          />
+          <p className="margem pb-8 text-[0.9375rem] text-tinta-2">
+            As entradas são somadas no saldo e não aparecem linha a linha.
           </p>
-          <p className="text-slate-400 text-base mb-4">
-            Este painel exibe apenas suas{" "}
-            <span className="text-red-400 font-semibold">
-              saídas de dinheiro
-            </span>{" "}
-            (despesas).
-          </p>
-          <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-4 max-w-md mx-auto mb-4">
-            <p className="text-emerald-400 text-sm">
-              💡 <span className="font-semibold">Dica:</span> As entradas
-              (receitas) são registradas automaticamente no seu saldo, mas não
-              aparecem nesta lista.
+        </>
+      ) : (
+        <>
+          <div className="margem py-9">
+            <h2 id="gastos" className="largo text-[clamp(1.75rem,6vw,2.75rem)]">
+              {categoria ? `Nada em ${categoria} neste mês` : "Folha em branco"}
+            </h2>
+            <p className="mt-4 max-w-[52ch] text-lg leading-snug">
+              {categoria ? (
+                <button
+                  type="button"
+                  onClick={onLimparCategoria}
+                  className="elo min-h-11"
+                >
+                  Ver todas as categorias
+                </button>
+              ) : (
+                <>
+                  Nenhum gasto registrado em {nomeDoMes(mes)}. Use &quot;Novo
+                  lançamento&quot; para anotar o primeiro. Entradas não aparecem
+                  aqui: elas vão direto para o saldo.
+                </>
+              )}
             </p>
           </div>
-          <p className="text-slate-500 text-sm">
-            Clique em{" "}
-            <span className="text-emerald-400 font-semibold">
-              &quot;Nova Transação&quot;
-            </span>{" "}
-            para adicionar sua primeira despesa
-          </p>
-        </div>
+          <div className="pauta h-[280px]" aria-hidden="true" />
+        </>
       )}
-    </div>
+    </section>
   );
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import userService from "@/services/userService";
@@ -20,6 +20,9 @@ export function useDashboard(categories: Category[]) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [expenseToDelete, setExpenseToDelete] = useState<Expense | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const lastRequest = useRef(0);
   const router = useRouter();
 
   useEffect(() => {
@@ -33,7 +36,7 @@ export function useDashboard(categories: Category[]) {
     if (storedUser && storedUser.uuid) {
       setUserId(storedUser.uuid);
     } else {
-      toast.error("Usuário não encontrado. Faça login novamente.");
+      toast.error("Entre na sua conta para ver o extrato.");
       router.push("/login");
     }
   }, [router]);
@@ -41,6 +44,8 @@ export function useDashboard(categories: Category[]) {
   const fetchDashboard = useCallback(async () => {
     if (!userId || !selectedMonth || !selectedYear) return;
 
+    const request = ++lastRequest.current;
+    setIsLoading(true);
     try {
       const formattedMonth = `${selectedYear}-${selectedMonth.split("-")[1]}`;
       const selectedCategoryName =
@@ -54,10 +59,15 @@ export function useDashboard(categories: Category[]) {
         title: activeSearchQuery,
         category: selectedCategoryName || undefined,
       });
+      if (request !== lastRequest.current) return;
       setDashboardData(data);
+      setHasError(false);
+      setIsLoading(false);
     } catch {
-      router.push("/login");
-      toast.error("Erro ao carregar o dashboard. Tente novamente.");
+      // Sessão vencida (401) já leva ao login em services/api.ts.
+      if (request !== lastRequest.current) return;
+      setHasError(true);
+      setIsLoading(false);
     }
   }, [
     userId,
@@ -66,7 +76,6 @@ export function useDashboard(categories: Category[]) {
     selectedCategory,
     categories,
     activeSearchQuery,
-    router,
   ]);
 
   useEffect(() => {
@@ -84,12 +93,12 @@ export function useDashboard(categories: Category[]) {
     setIsDeleting(true);
     try {
       await transactionService.deleteExpense(expenseToDelete.uuid);
-      toast.success("Despesa deletada com sucesso!");
+      toast.success("Gasto excluído.");
       fetchDashboard();
       setDeleteDialogOpen(false);
       setExpenseToDelete(null);
     } catch {
-      toast.error("Erro ao deletar a despesa. Tente novamente.");
+      toast.error("Não foi possível excluir o gasto. Tente de novo.");
     } finally {
       setIsDeleting(false);
     }
@@ -103,89 +112,14 @@ export function useDashboard(categories: Category[]) {
   const handlePrint = () => {
     if (!dashboardData) return;
 
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) return;
-
-    const totalExpenses = dashboardData.expenses.reduce(
-      (sum, expense) => sum + expense.value,
-      0,
-    );
-
-    const formatCurrency = (value: number) => {
-      return new Intl.NumberFormat("pt-BR", {
-        style: "currency",
-        currency: "BRL",
-      }).format(value);
-    };
-
-    const printContent = `
-      <html>
-        <head>
-          <title>Relatório de Despesas</title>
-          <style>
-            body { font-family: Arial, sans-serif; margin: 20px; }
-            h1 { text-align: center; color: #10b981; }
-            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-            th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-            th { background-color: #10b981; color: white; }
-            .total-row { font-weight: bold; background-color: #f4f4f4; }
-            .header { text-align: center; margin-bottom: 20px; }
-            .date { color: #666; font-size: 14px; }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <h1>💰 FinançasFáceis - Relatório de Despesas</h1>
-            <p class="date">Período: ${selectedMonth} | Gerado em: ${new Date().toLocaleDateString(
-              "pt-BR",
-            )}</p>
-            ${
-              selectedCategory !== null
-                ? `<p>Categoria: ${
-                    categories.find((c) => c.id === selectedCategory)?.name ||
-                    "Todas"
-                  }</p>`
-                : ""
-            }
-          </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Título</th>
-                <th>Categoria</th>
-                <th>Valor</th>
-                <th>Data</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${dashboardData.expenses
-                .map(
-                  (expense) => `
-                <tr>
-                  <td>${expense.title}</td>
-                  <td>${expense.category.name}</td>
-                  <td style="color: ${
-                    expense.value < 0 ? "#ef4444" : "#10b981"
-                  }">${formatCurrency(expense.value)}</td>
-                  <td>${new Date(expense.date).toLocaleDateString("pt-BR")}</td>
-                </tr>`,
-                )
-                .join("")}
-              <tr class="total-row">
-                <td colspan="2">Total de Despesas</td>
-                <td colspan="2">${formatCurrency(totalExpenses)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </body>
-      </html>
-    `;
-
-    printWindow.document.open();
-    printWindow.document.write(printContent);
-    printWindow.document.close();
-    printWindow.print();
+    // O navegador usa o título da página como nome do PDF.
+    const title = document.title;
+    document.title = `Relatório ${currentMonth} FinançasFáceis`;
+    window.print();
+    document.title = title;
   };
+
+  const currentMonth = `${selectedYear}-${selectedMonth.split("-")[1]}`;
 
   return {
     selectedMonth,
@@ -194,7 +128,10 @@ export function useDashboard(categories: Category[]) {
     setSelectedYear,
     selectedCategory,
     setSelectedCategory,
+    currentMonth,
     dashboardData,
+    isLoading,
+    hasError,
     fetchDashboard,
     handleDeleteExpense,
     handlePrint,

@@ -1,21 +1,21 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { nomeDoMes } from "@/utils/extrato";
 
 const months = [
-  { value: "01", label: "Jan" },
-  { value: "02", label: "Fev" },
-  { value: "03", label: "Mar" },
-  { value: "04", label: "Abr" },
-  { value: "05", label: "Mai" },
-  { value: "06", label: "Jun" },
-  { value: "07", label: "Jul" },
-  { value: "08", label: "Ago" },
-  { value: "09", label: "Set" },
-  { value: "10", label: "Out" },
-  { value: "11", label: "Nov" },
-  { value: "12", label: "Dez" },
-];
+  "Jan",
+  "Fev",
+  "Mar",
+  "Abr",
+  "Mai",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Set",
+  "Out",
+  "Nov",
+  "Dez",
+].map((label, i) => ({ value: String(i + 1).padStart(2, "0"), label }));
 
 interface MonthSelectorProps {
   selectedMonth: string;
@@ -29,23 +29,24 @@ export function MonthSelector({
   const currentYear = selectedMonth.split("-")[0];
 
   return (
-    <div className="flex flex-wrap gap-1">
+    <div
+      role="group"
+      aria-label="Mês"
+      className="grid grid-cols-6 md:grid-cols-12"
+    >
       {months.map((month) => {
         const monthValue = `${currentYear}-${month.value}`;
         return (
-          <Button
+          <button
             key={month.value}
-            variant={selectedMonth === monthValue ? "default" : "outline"}
-            size="sm"
+            type="button"
+            aria-pressed={selectedMonth === monthValue}
+            aria-label={nomeDoMes(monthValue).split(" ")[0]}
             onClick={() => onSelectMonth(monthValue)}
-            className={
-              selectedMonth === monthValue
-                ? "bg-emerald-500 text-white hover:bg-emerald-600 font-semibold"
-                : "bg-white/10 text-white border-white/20 hover:bg-white/20"
-            }
+            className="opcao min-h-12"
           >
             {month.label}
-          </Button>
+          </button>
         );
       })}
     </div>
