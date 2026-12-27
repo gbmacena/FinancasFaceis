@@ -46,12 +46,14 @@ export function TransactionDialog({
     }
   >(initialFormState);
   const [repeticao, setRepeticao] = useState<Repeticao>("uma-vez");
+  const [erroDoValor, setErroDoValor] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const categories = useCategories();
 
   const resetForm = () => {
     setTransactionData(initialFormState);
     setRepeticao("uma-vez");
+    setErroDoValor("");
   };
 
   const handleRepeticao = (nova: Repeticao) => {
@@ -75,6 +77,7 @@ export function TransactionDialog({
   };
 
   const handleValueChange = (value: string) => {
+    setErroDoValor("");
     const numericValue = value.replace(/\D/g, "");
 
     const formattedValue = new Intl.NumberFormat("pt-BR", {
@@ -93,7 +96,8 @@ export function TransactionDialog({
     e.preventDefault();
 
     if (!transactionData.value || transactionData.value <= 0) {
-      toast.error("Digite um valor maior que zero.");
+      setErroDoValor("Digite um valor maior que zero.");
+      document.getElementById("valor")?.focus();
       return;
     }
 
@@ -207,6 +211,7 @@ export function TransactionDialog({
             id="valor"
             rotulo="Valor"
             dica={ehGasto ? dicaDoValor : undefined}
+            erro={erroDoValor}
           >
             <Input
               id="valor"
@@ -217,9 +222,10 @@ export function TransactionDialog({
               onChange={(e) => handleValueChange(e.target.value)}
               aria-describedby={descricao(
                 "valor",
-                undefined,
+                erroDoValor,
                 ehGasto && dicaDoValor,
               )}
+              aria-invalid={Boolean(erroDoValor)}
               required
               className="numero largo min-h-18 text-right text-[clamp(2rem,9vw,2.75rem)]"
             />

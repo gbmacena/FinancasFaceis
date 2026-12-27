@@ -22,6 +22,7 @@ export function Field({ id, rotulo, dica, erro, children }: FieldProps) {
       {erro ? (
         <p
           id={`${id}-erro`}
+          role="alert"
           className="flex items-start gap-1.5 text-[0.9375rem] font-medium text-alerta"
         >
           <CircleAlertIcon className="mt-0.5 size-[1.125rem] shrink-0" />

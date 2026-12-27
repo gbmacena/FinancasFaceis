@@ -17,6 +17,10 @@ import { toast } from "sonner";
 import { EditExpenseDialogProps } from "@/types";
 import { useCategories } from "@/hooks/useCategories";
 
+/**
+ * Fora de uso: a edição está desativada desde o commit 03b12dd e nenhuma tela
+ * abre este diálogo. Para religar, conserte a edição e habilite o "Salvar".
+ */
 export function EditExpenseDialog({
   expense,
   onExpenseUpdated,

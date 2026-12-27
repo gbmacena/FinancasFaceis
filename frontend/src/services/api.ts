@@ -31,7 +31,7 @@ api.interceptors.response.use(
         error.config?.url?.includes("/auth/register");
 
       if (!isAuthRoute) {
-        toast.error("Sessão expirada. Faça login novamente.");
+        toast.error("Sua sessão terminou. Entre de novo para ver o extrato.");
         removeItem("accessToken");
         removeItem("user");
 
