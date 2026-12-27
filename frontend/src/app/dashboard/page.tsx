@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { DashboardCharts, type Destaque } from "@/components/DashboardCharts";
 import { DashboardError } from "@/components/DashboardError";
 import { DashboardExpenses } from "@/components/DashboardExpenses";
@@ -11,10 +10,11 @@ import { DashboardSummary } from "@/components/DashboardSummary";
 import { RelatorioImpresso } from "@/components/RelatorioImpresso";
 import { useCategories } from "@/hooks/useCategories";
 import { useDashboard } from "@/hooks/useDashboard";
+import { useDestaque } from "@/hooks/useDestaque";
 
 export default function DashboardPage() {
   const categories = useCategories();
-  const [destaque, setDestaque] = useState<Destaque>(null);
+  const { destaque, fixado, setPassando, escolher } = useDestaque();
   const {
     selectedMonth,
     setSelectedMonth,
@@ -22,9 +22,10 @@ export default function DashboardPage() {
     setSelectedYear,
     selectedCategory,
     setSelectedCategory,
-    currentMonth,
     dashboardData,
     isLoading,
+    isStale,
+    showSkeleton,
     hasError,
     fetchDashboard,
     handleDeleteExpense,
@@ -34,14 +35,25 @@ export default function DashboardPage() {
   } = useDashboard(categories);
 
   const hasActiveFilters =
-    activeSearchQuery.trim() !== "" || selectedCategory !== null;
-  const categoria = categories.find((c) => c.id === selectedCategory)?.name;
-  const carregando = !dashboardData && !hasError;
+    activeSearchQuery.trim() !== "" || dashboardData?.category !== undefined;
+  const carregando = showSkeleton && !hasError;
   const mostrarGraficos =
     !hasError &&
+    !showSkeleton &&
     !hasActiveFilters &&
     dashboardData !== null &&
     dashboardData.expenses.length > 0;
+
+  const handleEscolher = (novo: NonNullable<Destaque>) => {
+    // Em uma coluna só, o extrato está fora da vista: leva até a linha marcada.
+    if (escolher(novo) && window.matchMedia("(max-width: 1023px)").matches) {
+      requestAnimationFrame(() =>
+        document
+          .querySelector('.extrato tr[data-marcada="true"]')
+          ?.scrollIntoView({ block: "center" }),
+      );
+    }
+  };
 
   return (
     <>
@@ -70,7 +82,7 @@ export default function DashboardPage() {
           >
             {hasError ? (
               <DashboardError tentando={isLoading} onTentar={fetchDashboard} />
-            ) : !dashboardData ? (
+            ) : showSkeleton || !dashboardData ? (
               <DashboardSkeleton />
             ) : (
               <div
@@ -79,15 +91,15 @@ export default function DashboardPage() {
               >
                 <DashboardSummary
                   user={dashboardData.user}
-                  mes={currentMonth}
+                  mes={dashboardData.month}
                 />
                 <div className="picote" />
                 <DashboardExpenses
                   expenses={dashboardData.expenses}
-                  mes={currentMonth}
-                  categoria={categoria}
-                  destaque={destaque}
-                  onEdit={fetchDashboard}
+                  mes={dashboardData.month}
+                  categoria={dashboardData.category}
+                  destaque={mostrarGraficos ? destaque : null}
+                  desatualizado={isStale}
                   onRemove={handleDeleteExpense}
                   onPrint={handlePrint}
                   onLimparCategoria={() => setSelectedCategory(null)}
@@ -103,7 +115,9 @@ export default function DashboardPage() {
                 <DashboardCharts
                   expenses={dashboardData.expenses}
                   destaque={destaque}
-                  onDestaque={setDestaque}
+                  fixado={fixado}
+                  onDestaque={setPassando}
+                  onEscolher={handleEscolher}
                 />
               </aside>
             )}
@@ -112,12 +126,12 @@ export default function DashboardPage() {
         {deleteConfirmationModal}
       </div>
 
-      {dashboardData && !hasError && (
+      {dashboardData && !hasError && !isStale && (
         <RelatorioImpresso
           user={dashboardData.user}
           expenses={dashboardData.expenses}
-          mes={currentMonth}
-          categoria={categoria}
+          mes={dashboardData.month}
+          categoria={dashboardData.category}
         />
       )}
     </>

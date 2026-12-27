@@ -13,6 +13,8 @@ export function useDashboard(categories: Category[]) {
   const [activeSearchQuery] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [dashboardData, setDashboardData] = useState<{
+    month: string;
+    category: string | undefined;
     user: User;
     expenses: Expense[];
   } | null>(null);
@@ -21,8 +23,10 @@ export function useDashboard(categories: Category[]) {
   const [expenseToDelete, setExpenseToDelete] = useState<Expense | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSlow, setIsSlow] = useState(false);
   const [hasError, setHasError] = useState(false);
   const lastRequest = useRef(0);
+  const deletedRef = useRef(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -44,6 +48,7 @@ export function useDashboard(categories: Category[]) {
   const fetchDashboard = useCallback(async () => {
     if (!userId || !selectedMonth || !selectedYear) return;
 
+    // Só a última busca vale: respostas atrasadas são descartadas.
     const request = ++lastRequest.current;
     setIsLoading(true);
     try {
@@ -60,7 +65,11 @@ export function useDashboard(categories: Category[]) {
         category: selectedCategoryName || undefined,
       });
       if (request !== lastRequest.current) return;
-      setDashboardData(data);
+      setDashboardData({
+        ...data,
+        month: formattedMonth,
+        category: selectedCategoryName,
+      });
       setHasError(false);
       setIsLoading(false);
     } catch {
@@ -82,6 +91,24 @@ export function useDashboard(categories: Category[]) {
     fetchDashboard();
   }, [fetchDashboard]);
 
+  // Demorou? Troca a folha antiga pelo esqueleto. Resposta rápida não pisca.
+  useEffect(() => {
+    setIsSlow(false);
+    if (!isLoading) return;
+    const timer = setTimeout(() => setIsSlow(true), 300);
+    return () => clearTimeout(timer);
+  }, [isLoading, selectedMonth, selectedYear, selectedCategory]);
+
+  const selectedMonthKey = `${selectedYear}-${selectedMonth.split("-")[1]}`;
+  const selectedCategoryName = categories.find(
+    (category) => category.id === selectedCategory,
+  )?.name;
+  // Os números na tela são de outro mês ou de outra categoria.
+  const isStale =
+    dashboardData !== null &&
+    (dashboardData.month !== selectedMonthKey ||
+      dashboardData.category !== selectedCategoryName);
+
   const handleDeleteExpense = (expense: Expense) => {
     setExpenseToDelete(expense);
     setDeleteDialogOpen(true);
@@ -95,8 +122,8 @@ export function useDashboard(categories: Category[]) {
       await transactionService.deleteExpense(expenseToDelete.uuid);
       toast.success("Gasto excluído.");
       fetchDashboard();
+      deletedRef.current = true;
       setDeleteDialogOpen(false);
-      setExpenseToDelete(null);
     } catch {
       toast.error("Não foi possível excluir o gasto. Tente de novo.");
     } finally {
@@ -106,20 +133,25 @@ export function useDashboard(categories: Category[]) {
 
   const cancelDeleteExpense = () => {
     setDeleteDialogOpen(false);
-    setExpenseToDelete(null);
+  };
+
+  // A linha excluída some; o foco vai para o título da lista.
+  const handleDeleteDialogClosed = (event: Event) => {
+    if (!deletedRef.current) return;
+    deletedRef.current = false;
+    event.preventDefault();
+    document.getElementById("gastos")?.focus();
   };
 
   const handlePrint = () => {
-    if (!dashboardData) return;
+    if (!dashboardData || isStale) return;
 
     // O navegador usa o título da página como nome do PDF.
     const title = document.title;
-    document.title = `Relatório ${currentMonth} FinançasFáceis`;
+    document.title = `Relatório ${dashboardData.month} FinançasFáceis`;
     window.print();
     document.title = title;
   };
-
-  const currentMonth = `${selectedYear}-${selectedMonth.split("-")[1]}`;
 
   return {
     selectedMonth,
@@ -128,9 +160,10 @@ export function useDashboard(categories: Category[]) {
     setSelectedYear,
     selectedCategory,
     setSelectedCategory,
-    currentMonth,
     dashboardData,
     isLoading,
+    isStale,
+    showSkeleton: !dashboardData || (isStale && isSlow),
     hasError,
     fetchDashboard,
     handleDeleteExpense,
@@ -141,6 +174,7 @@ export function useDashboard(categories: Category[]) {
         open={deleteDialogOpen}
         onConfirm={confirmDeleteExpense}
         onCancel={cancelDeleteExpense}
+        onClosed={handleDeleteDialogClosed}
         expenseTitle={expenseToDelete?.title}
         isLoading={isDeleting}
       />
