@@ -38,15 +38,3 @@ export interface Category {
   id: number;
   name: string;
 }
-
-export interface EditExpenseDialogProps {
-  expense: {
-    uuid: string;
-    title: string;
-    value: number;
-    date: string;
-    categoryId?: number;
-  };
-  onExpenseUpdated: () => void;
-  onClose: () => void;
-}
