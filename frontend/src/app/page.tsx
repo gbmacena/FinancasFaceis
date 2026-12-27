@@ -107,11 +107,12 @@ export default function Home() {
                 <h2 className="largo text-[clamp(2rem,5.4vw,4.75rem)]">
                   Fechou o mês?
                   <br />
-                  Imprima e guarde
+                  Guarde em PDF
                 </h2>
                 <p className="mt-5 max-w-[56ch] text-lg leading-snug">
-                  O relatório sai em A4, com a conta do mês, o total de cada
-                  categoria e todos os gastos por data.
+                  O relatório do mês vira um PDF em A4, com a conta do mês, o
+                  total de cada categoria e todos os gastos por data. Se
+                  preferir papel, é só imprimir.
                 </p>
               </div>
               <Button asChild className="min-h-13 text-lg">

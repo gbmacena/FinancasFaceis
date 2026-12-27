@@ -14,9 +14,9 @@
 
 ![Página inicial, com um extrato de exemplo](previews/landing-page.png)
 
-### Relatório para imprimir
+### Relatório em PDF
 
-![Relatório do mês em A4](previews/relatorio.png)
+![Relatório do mês em PDF, tamanho A4](previews/relatorio.png)
 
 ---
 
@@ -28,7 +28,7 @@
 - ✅ Dinheiro em centavos inteiros no banco, na API e nas somas
 - ✅ Painel financeiro com saldo, entradas e saídas
 - ✅ Filtro por mês, ano e categoria
-- ✅ Impressão de relatório mensal
+- ✅ Relatório mensal para salvar em PDF ou imprimir
 - ✅ Autenticação via JWT
 - ✅ Documentação da API com Swagger
 - ✅ Interface responsiva

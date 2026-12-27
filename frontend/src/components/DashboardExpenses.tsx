@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { PrinterIcon } from "lucide-react";
+import { FileDownIcon } from "lucide-react";
 import { DashboardTable } from "@/components/DashboardTable";
 import type { Destaque } from "@/components/DashboardCharts";
 import { Expense } from "@/types";
@@ -55,8 +55,8 @@ export function DashboardExpenses({
         </h2>
         {!vazia && (
           <Button variant="outline" onClick={onPrint} disabled={desatualizado}>
-            <PrinterIcon className="size-5" />
-            Imprimir
+            <FileDownIcon className="size-5" />
+            Salvar em PDF
           </Button>
         )}
       </div>

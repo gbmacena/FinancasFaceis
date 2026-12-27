@@ -12,7 +12,7 @@ const archivo = Archivo({
 export const metadata: Metadata = {
   title: "FinançasFáceis",
   description:
-    "Extrato mensal das suas entradas e gastos, com parcelas, gastos recorrentes, categorias e relatório para imprimir.",
+    "Extrato mensal das suas entradas e gastos, com parcelas, gastos recorrentes, categorias e relatório em PDF.",
   icons: {
     icon: "/favicon.svg",
   },
