@@ -1,17 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { DashboardCharts, type Destaque } from "@/components/DashboardCharts";
+import { DashboardCharts } from "@/components/DashboardCharts";
 import { EXEMPLO_DEZEMBRO } from "@/data/exemplo";
+import { useDestaque } from "@/hooks/useDestaque";
 
 export function ExemploGraficos() {
-  const [destaque, setDestaque] = useState<Destaque>(null);
+  const { destaque, fixado, setPassando, escolher } = useDestaque();
 
   return (
     <DashboardCharts
       expenses={EXEMPLO_DEZEMBRO}
       destaque={destaque}
-      onDestaque={setDestaque}
+      fixado={fixado}
+      onDestaque={setPassando}
+      onEscolher={escolher}
     />
   );
 }

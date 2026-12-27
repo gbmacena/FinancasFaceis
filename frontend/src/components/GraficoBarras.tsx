@@ -8,6 +8,7 @@ import {
   BarElement,
   CategoryScale,
   LinearScale,
+  type ChartData,
   type ChartOptions,
   type Plugin,
 } from "chart.js";
@@ -25,8 +26,14 @@ interface GraficoBarrasProps {
   titulo: string;
   itens: ItemDoGrafico[];
   total: number;
+  /** Barra com marca-texto agora. */
   ativo?: string | null;
-  onAtivo?: (id: string | null) => void;
+  /** Barra que continua marcada quando o ponteiro sai. */
+  fixado?: string | null;
+  /** Ponteiro ou foco do teclado sobre uma barra; `null` quando sai. */
+  onAtivo: (id: string | null) => void;
+  /** Clique, toque ou Enter em uma barra. */
+  onEscolher: (id: string) => void;
 }
 
 const FAIXA = 44;
@@ -44,13 +51,29 @@ function caber(ctx: CanvasRenderingContext2D, texto: string, largura: number) {
 const parteDe = (valor: number, total: number) =>
   `${((valor / total) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 
+// Fora do componente: opções novas a cada desenho fazem o Chart.js atualizar
+// de novo. Ele também não ouve eventos, porque quem ouve são os botões.
+const OPCOES: ChartOptions<"bar"> = {
+  indexAxis: "y",
+  responsive: true,
+  maintainAspectRatio: false,
+  animation: false,
+  events: [],
+  scales: {
+    x: { display: false, beginAtZero: true },
+    y: { display: false },
+  },
+};
+
 /** Barras em ordem, uma cor só, com nome e valor escritos sobre cada uma. */
 export function GraficoBarras({
   titulo,
   itens,
   total,
   ativo = null,
+  fixado = null,
   onAtivo,
+  onEscolher,
 }: GraficoBarrasProps) {
   const id = useId();
   const grafico = useRef<ChartJS<"bar", number[], string> | null>(null);
@@ -101,66 +124,57 @@ export function GraficoBarras({
     [],
   );
 
-  const opcoes: ChartOptions<"bar"> = {
-    indexAxis: "y",
-    responsive: true,
-    maintainAspectRatio: false,
-    animation: false,
-    interaction: { mode: "y", intersect: false },
-    onHover: (_, elementos) =>
-      onAtivo?.(elementos.length ? itens[elementos[0].index].id : null),
-    scales: {
-      x: { display: false, beginAtZero: true },
-      y: { display: false },
-    },
-    plugins: {
-      // Nome, valor e parte do total já estão escritos sobre a barra.
-      tooltip: { enabled: false },
-    },
-  };
+  const dados = useMemo<ChartData<"bar", number[], string>>(
+    () => ({
+      labels: itens.map((item) => item.nome),
+      datasets: [
+        {
+          data: itens.map((item) => item.valor),
+          backgroundColor: TINTA,
+          barThickness: 8,
+          minBarLength: 2,
+          borderRadius: 2,
+        },
+      ],
+    }),
+    [itens],
+  );
 
   return (
     <section aria-labelledby={id}>
       <h2 id={id} className="largo mb-3 text-2xl">
         {titulo}
       </h2>
-      <div
-        className="relative"
-        style={{ height: itens.length * FAIXA }}
-        onMouseLeave={() => onAtivo?.(null)}
-      >
+      <div className="relative" style={{ height: itens.length * FAIXA }}>
         <Bar
           ref={grafico}
           aria-hidden="true"
-          options={opcoes}
+          options={OPCOES}
           plugins={[rotulos]}
-          data={{
-            labels: itens.map((item) => item.nome),
-            datasets: [
-              {
-                data: itens.map((item) => item.valor),
-                backgroundColor: TINTA,
-                barThickness: 8,
-                minBarLength: 2,
-                borderRadius: 2,
-              },
-            ],
-          }}
+          data={dados}
         />
-      </div>
-      <div className="sr-only">
-        <table>
-          <caption>{titulo}</caption>
-          <tbody>
-            {itens.map((item) => (
-              <tr key={item.id}>
-                <th scope="row">{item.nome}</th>
-                <td>{formatCurrency(item.valor)}</td>
-                <td>{parteDe(item.valor, total)} dos gastos</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        {/* Ponteiro, toque e teclado ficam nestes botões, um por barra. */}
+        <ul className="absolute inset-0">
+          {itens.map((item) => (
+            <li key={item.id} style={{ height: FAIXA }}>
+              <button
+                type="button"
+                className="block size-full"
+                aria-pressed={item.id === fixado}
+                aria-label={`${item.nome}, ${formatCurrency(item.valor)}, ${parteDe(item.valor, total)} dos gastos. Marcar no extrato`}
+                onPointerEnter={(e) =>
+                  e.pointerType === "mouse" && onAtivo(item.id)
+                }
+                onPointerLeave={() => onAtivo(null)}
+                onFocus={(e) =>
+                  e.currentTarget.matches(":focus-visible") && onAtivo(item.id)
+                }
+                onBlur={() => onAtivo(null)}
+                onClick={() => onEscolher(item.id)}
+              />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
