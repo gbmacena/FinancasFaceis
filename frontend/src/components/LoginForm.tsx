@@ -59,10 +59,9 @@ export function LoginForm() {
     } catch (err: unknown) {
       if (axios.isAxiosError(err) && err.response?.data?.message) {
         const errorTranslations: Record<string, string> = {
-          "Incorrect password":
-            "E-mail ou senha incorretos. Confira e tente de novo.",
-          "User not found":
-            "Não há conta com esse e-mail. Confira o endereço ou crie uma conta.",
+          "Invalid credentials": "E-mail ou senha incorretos",
+          "Too many attempts":
+            "Muitas tentativas. Espere 15 minutos e tente de novo.",
         };
 
         const errorMessage =

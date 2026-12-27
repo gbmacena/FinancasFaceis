@@ -64,14 +64,17 @@ export function RegisterForm() {
 
       router.push("/login");
     } catch (err: unknown) {
-      const jaExiste =
-        axios.isAxiosError(err) &&
-        err.response?.data?.message === "User already registered";
+      const errorTranslations: Record<string, string> = {
+        "User already registered":
+          "Já existe uma conta com esse e-mail. Entre com ela ou use outro endereço.",
+        "Too many attempts":
+          "Muitas tentativas. Espere 15 minutos e tente de novo.",
+      };
+      const mensagem = axios.isAxiosError(err) && err.response?.data?.message;
 
       setErro(
-        jaExiste
-          ? "Já existe uma conta com esse e-mail. Entre com ela ou use outro endereço."
-          : "Não foi possível criar a conta agora. Tente de novo em instantes.",
+        errorTranslations[mensagem] ||
+          "Não foi possível criar a conta agora. Tente de novo em instantes.",
       );
     }
   };

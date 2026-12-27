@@ -6,6 +6,9 @@ import { generateToken } from "../utils/jwt.utils";
 
 const prisma = new PrismaClient();
 
+// Comparado quando o e-mail não existe, para a resposta levar o mesmo tempo.
+const FAKE_HASH = bcrypt.hashSync("e-mail sem conta", 10);
+
 const authService = {
   register: async ({ name, email, password }: RegisterParams): Promise<RegisterResponse> => {
     try {
@@ -30,13 +33,9 @@ const authService = {
   login: async ({ email, password }: LoginParams): Promise<LoginResponse> => {
     try {
       const user = await prisma.user.findUnique({ where: { email } });
-      if (!user) {
-        throw createError("User not found", 404);
-      }
-
-      const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
-      if (!isPasswordValid) {
-        throw createError("Incorrect password", 401);
+      const isPasswordValid = await bcrypt.compare(password, user?.passwordHash ?? FAKE_HASH);
+      if (!user || !isPasswordValid) {
+        throw createError("Invalid credentials", 401);
       }
 
       const accessToken = generateToken({ id: user.id, uuid: user.uuid, email: user.email });

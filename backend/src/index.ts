@@ -10,6 +10,9 @@ const PORT = process.env.PORT || 3001;
 
 const app = express();
 
+// Atrás de um proxy, diz quantos saltos confiar para achar o IP de quem chama.
+if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY));
+
 app.use(
   cors({
     origin: [
