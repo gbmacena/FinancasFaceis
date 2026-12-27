@@ -13,9 +13,10 @@ export interface Expense {
   value: number;
   isRecurring?: boolean;
   installments?: number;
+  /** Vem nula quando o gasto foi gravado sem categoria. */
   category: {
     name: string;
-  };
+  } | null;
   date: string;
   endDate?: string;
 }
@@ -48,10 +49,4 @@ export interface EditExpenseDialogProps {
   };
   onExpenseUpdated: () => void;
   onClose: () => void;
-}
-
-export interface DashboardTableProps {
-  expenses: Expense[];
-  onEdit: (expense: Expense) => void;
-  onRemove: (expense: Expense) => void;
 }

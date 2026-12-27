@@ -6,19 +6,21 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { descricao, Field } from "@/components/ui/field";
 import transactionService from "@/services/transitionService";
 import { getItem } from "@/utils/storage";
 import { toast } from "sonner";
-import { PlusCircle } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { Expense } from "@/types";
 import { useCategories } from "@/hooks/useCategories";
+import { formatCurrency } from "@/utils/formatCurrency";
+
+type Repeticao = "uma-vez" | "parcelado" | "todo-mes";
 
 export function TransactionDialog({
   onTransactionAdded,
@@ -43,15 +45,30 @@ export function TransactionDialog({
       formattedValue?: string;
     }
   >(initialFormState);
+  const [repeticao, setRepeticao] = useState<Repeticao>("uma-vez");
+  const [erroDoValor, setErroDoValor] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
   const categories = useCategories();
 
   const resetForm = () => {
     setTransactionData(initialFormState);
+    setRepeticao("uma-vez");
+    setErroDoValor("");
+  };
+
+  const handleRepeticao = (nova: Repeticao) => {
+    setRepeticao(nova);
+    setTransactionData((prev) => ({
+      ...prev,
+      installments: nova === "parcelado" ? prev.installments : undefined,
+      isRecurring: nova === "todo-mes",
+      endDate: nova === "todo-mes" ? prev.endDate : "",
+    }));
   };
 
   const handleChange = <K extends keyof typeof transactionData>(
     field: K,
-    value: (typeof transactionData)[K]
+    value: (typeof transactionData)[K],
   ) => {
     setTransactionData((prev) => ({
       ...prev,
@@ -60,6 +77,7 @@ export function TransactionDialog({
   };
 
   const handleValueChange = (value: string) => {
+    setErroDoValor("");
     const numericValue = value.replace(/\D/g, "");
 
     const formattedValue = new Intl.NumberFormat("pt-BR", {
@@ -78,10 +96,12 @@ export function TransactionDialog({
     e.preventDefault();
 
     if (!transactionData.value || transactionData.value <= 0) {
-      toast.error("Valor inválido. Tente novamente.");
+      setErroDoValor("Digite um valor maior que zero.");
+      document.getElementById("valor")?.focus();
       return;
     }
 
+    setIsSaving(true);
     try {
       const user = getItem<{ uuid: string; name: string }>("user");
       if (!user || !user.uuid) {
@@ -112,21 +132,34 @@ export function TransactionDialog({
       onTransactionAdded();
 
       toast.success(
-        transactionData.type === "entrada"
-          ? "Entrada adicionada com sucesso!"
-          : "Saída adicionada com sucesso!"
+        transactionData.type === "entrada" ? "Entrada salva." : "Gasto salvo.",
       );
 
       resetForm();
       setOpen(false);
     } catch {
       toast.error(
-        `Erro ao adicionar ${
-          transactionData.type === "entrada" ? "entrada" : "saída"
-        }. Tente novamente.`
+        `Não foi possível salvar ${
+          transactionData.type === "entrada" ? "a entrada" : "o gasto"
+        }. Confira os dados e tente de novo.`,
       );
+    } finally {
+      setIsSaving(false);
     }
   };
+
+  const ehGasto = transactionData.type === "saida";
+  const parcelas = transactionData.installments ?? 0;
+  const dicaDoValor =
+    ehGasto && repeticao === "parcelado"
+      ? "O valor total da compra."
+      : ehGasto && repeticao === "todo-mes"
+        ? "O valor de cada mês."
+        : undefined;
+  const dicaDasParcelas =
+    parcelas > 1 && transactionData.value > 0
+      ? `${parcelas} parcelas de ${formatCurrency(transactionData.value / parcelas)}, uma por mês.`
+      : "O total é dividido em partes iguais, uma por mês.";
 
   return (
     <Dialog
@@ -139,159 +172,200 @@ export function TransactionDialog({
       }}
     >
       <DialogTrigger asChild>
-        <Button className="gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold shadow-lg shadow-emerald-500/30">
-          <PlusCircle className="h-5 w-5" /> Nova Transação
+        <Button className="max-[359px]:px-2.5">
+          <PlusIcon className="size-5" /> Novo lançamento
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] bg-slate-900 border-slate-700">
-        <form onSubmit={handleSubmit}>
+      <DialogContent>
+        <form onSubmit={handleSubmit} className="grid gap-5">
           <DialogHeader>
-            <DialogTitle className="text-white">
-              Adicionar Transação
-            </DialogTitle>
-            <DialogDescription className="text-slate-400">
-              Preencha os detalhes da transação abaixo.
+            <DialogTitle>Novo lançamento</DialogTitle>
+            <DialogDescription className="sr-only">
+              Registre uma entrada ou um gasto.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="tipo" className="text-white">
-                Tipo
-              </Label>
-              <select
-                id="tipo"
-                value={transactionData.type}
-                onChange={(e) =>
-                  handleChange("type", e.target.value as "entrada" | "saida")
-                }
-                className="border border-slate-600 rounded-md p-2 bg-slate-800 text-white"
-                required
-              >
-                <option value="entrada">Entrada</option>
-                <option value="saida">Saída</option>
-              </select>
-            </div>
-            {transactionData.type === "saida" && (
-              <div className="grid gap-2">
-                <Label htmlFor="titulo" className="text-white">
-                  Título
-                </Label>
-                <Input
-                  id="titulo"
-                  placeholder="Ex: Aluguel, Mercado"
-                  value={transactionData.title}
-                  onChange={(e) => handleChange("title", e.target.value)}
-                  required
-                  className="bg-slate-800 text-white border-slate-600"
+
+          <fieldset className="grid grid-cols-2 rounded-[var(--radius-peca)] bg-faixa">
+            <legend className="sr-only">Tipo</legend>
+            {(
+              [
+                ["entrada", "Entrada"],
+                ["saida", "Gasto"],
+              ] as const
+            ).map(([valor, rotulo]) => (
+              <label key={valor} className="opcao relative">
+                <input
+                  type="radio"
+                  name="tipo"
+                  value={valor}
+                  checked={transactionData.type === valor}
+                  onChange={() => handleChange("type", valor)}
+                  className="sr-only"
                 />
-              </div>
-            )}
-            <div className="grid gap-2">
-              <Label htmlFor="valor" className="text-white">
-                Valor (R$)
-              </Label>
+                {rotulo}
+              </label>
+            ))}
+          </fieldset>
+
+          <Field
+            id="valor"
+            rotulo="Valor"
+            dica={ehGasto ? dicaDoValor : undefined}
+            erro={erroDoValor}
+          >
+            <Input
+              id="valor"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              value={transactionData.formattedValue || ""}
+              onChange={(e) => handleValueChange(e.target.value)}
+              aria-describedby={descricao(
+                "valor",
+                erroDoValor,
+                ehGasto && dicaDoValor,
+              )}
+              aria-invalid={Boolean(erroDoValor)}
+              required
+              className="numero largo min-h-18 text-right text-[clamp(2rem,9vw,2.75rem)]"
+            />
+          </Field>
+
+          {ehGasto && (
+            <Field id="titulo" rotulo="Descrição">
               <Input
-                id="valor"
-                type="text"
-                placeholder="R$ 0,00"
-                value={transactionData.formattedValue || ""}
-                onChange={(e) => handleValueChange(e.target.value)}
+                id="titulo"
+                placeholder="Aluguel, mercado, farmácia"
+                value={transactionData.title}
+                onChange={(e) => handleChange("title", e.target.value)}
                 required
-                className="bg-slate-800 text-white border-slate-600"
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="data" className="text-white">
-                Data
-              </Label>
+            </Field>
+          )}
+
+          <div className={ehGasto ? "grid grid-cols-2 gap-3 sm:gap-5" : "grid"}>
+            <Field
+              id="data"
+              rotulo={
+                ehGasto && repeticao === "parcelado"
+                  ? "Primeira parcela"
+                  : ehGasto && repeticao === "todo-mes"
+                    ? "Começa em"
+                    : "Data"
+              }
+            >
               <Input
                 id="data"
                 type="date"
                 value={transactionData.date}
                 onChange={(e) => handleChange("date", e.target.value)}
                 required
-                className="bg-slate-800 text-white border-slate-600 [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert"
               />
-            </div>
-            {transactionData.type === "saida" && (
-              <>
-                <div className="grid gap-2">
-                  <Label htmlFor="categoria" className="text-white">
-                    Categoria
-                  </Label>
-                  <select
-                    id="categoria"
-                    value={transactionData.categoryId || ""}
-                    onChange={(e) =>
-                      handleChange("categoryId", Number(e.target.value))
-                    }
-                    className="border border-slate-600 rounded-md p-2 bg-slate-800 text-white"
-                    required
-                  >
-                    <option value="" disabled>
-                      Selecione uma categoria
+            </Field>
+            {ehGasto && (
+              <Field id="categoria" rotulo="Categoria">
+                <select
+                  id="categoria"
+                  className="campo"
+                  value={transactionData.categoryId || ""}
+                  onChange={(e) =>
+                    handleChange("categoryId", Number(e.target.value))
+                  }
+                  required
+                >
+                  <option value="" disabled>
+                    Escolha a categoria
+                  </option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
                     </option>
-                    {categories.map((category) => (
-                      <option key={category.id} value={category.id}>
-                        {category.name}
-                      </option>
-                    ))}
-                  </select>
+                  ))}
+                </select>
+              </Field>
+            )}
+          </div>
+
+          {ehGasto && (
+            <>
+              <fieldset>
+                <legend className="mb-1.5 font-semibold">
+                  Como esse gasto se repete
+                </legend>
+                <div className="grid grid-cols-3 rounded-[var(--radius-peca)] bg-faixa">
+                  {(
+                    [
+                      ["uma-vez", "Uma vez"],
+                      ["parcelado", "Parcelado"],
+                      ["todo-mes", "Todo mês"],
+                    ] as const
+                  ).map(([valor, rotulo]) => (
+                    <label key={valor} className="opcao relative">
+                      <input
+                        type="radio"
+                        name="repeticao"
+                        value={valor}
+                        checked={repeticao === valor}
+                        onChange={() => handleRepeticao(valor)}
+                        className="sr-only"
+                      />
+                      {rotulo}
+                    </label>
+                  ))}
                 </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="parcelas" className="text-white">
-                    Parcelas
-                  </Label>
+              </fieldset>
+              {repeticao === "parcelado" && (
+                <Field
+                  id="parcelas"
+                  rotulo="Número de parcelas"
+                  dica={dicaDasParcelas}
+                >
                   <Input
                     id="parcelas"
                     type="number"
-                    placeholder="Número de parcelas"
+                    inputMode="numeric"
+                    min={1}
+                    step={1}
                     value={transactionData.installments || ""}
                     onChange={(e) =>
                       handleChange("installments", Number(e.target.value))
                     }
-                    className="bg-slate-800 text-white border-slate-600"
+                    aria-describedby="parcelas-dica"
+                    required
                   />
-                </div>
-                <div className="flex items-center gap-2">
+                </Field>
+              )}
+              {repeticao === "todo-mes" && (
+                <Field
+                  id="data-final"
+                  rotulo="Repete até"
+                  dica="O gasto entra em cada mês até esta data."
+                >
                   <Input
-                    id="recorrente"
-                    type="checkbox"
-                    checked={transactionData.isRecurring}
-                    onChange={(e) =>
-                      handleChange("isRecurring", e.target.checked)
-                    }
-                    className="w-4 h-4"
+                    id="data-final"
+                    type="date"
+                    min={transactionData.date || undefined}
+                    value={transactionData.endDate}
+                    onChange={(e) => handleChange("endDate", e.target.value)}
+                    aria-describedby="data-final-dica"
+                    required
                   />
-                  <Label htmlFor="recorrente" className="text-white">
-                    É recorrente?
-                  </Label>
-                </div>
-                {transactionData.isRecurring && (
-                  <div className="grid gap-2">
-                    <Label htmlFor="data-final" className="text-white">
-                      Data Final
-                    </Label>
-                    <Input
-                      id="data-final"
-                      type="date"
-                      value={transactionData.endDate}
-                      onChange={(e) => handleChange("endDate", e.target.value)}
-                      className="bg-slate-800 text-white border-slate-600 [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert"
-                    />
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-          <DialogFooter>
-            <Button
-              type="submit"
-              className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold"
-            >
-              Salvar
-            </Button>
-          </DialogFooter>
+                </Field>
+              )}
+            </>
+          )}
+
+          <Button
+            type="submit"
+            className="min-h-13 text-lg"
+            disabled={isSaving}
+          >
+            {isSaving
+              ? "Salvando…"
+              : ehGasto
+                ? "Salvar gasto"
+                : "Salvar entrada"}
+          </Button>
         </form>
       </DialogContent>
     </Dialog>

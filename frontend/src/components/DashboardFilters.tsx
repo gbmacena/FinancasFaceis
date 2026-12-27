@@ -1,12 +1,5 @@
 "use client";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { MonthSelector } from "@/components/MonthSelector";
 import { Category } from "@/types";
 
@@ -32,72 +25,45 @@ export function DashboardFilters({
   categories,
 }: DashboardFiltersProps) {
   return (
-    <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 mb-8">
-      <h3 className="text-lg font-semibold text-white mb-4">Filtros</h3>
-      <div className="flex flex-wrap gap-4">
-        {/* Ano */}
-        <div className="flex-1 min-w-[120px]">
-          <label className="text-xs text-slate-400 mb-2 block">Ano</label>
-          <Select onValueChange={setSelectedYear} value={selectedYear}>
-            <SelectTrigger className="w-full bg-white/5 border-white/20 text-white hover:bg-white/10">
-              <SelectValue placeholder="Ano" />
-            </SelectTrigger>
-            <SelectContent className="bg-slate-800 border-slate-700">
-              {AVAILABLE_YEARS.map((year) => (
-                <SelectItem
-                  key={year}
-                  value={year}
-                  className="text-white hover:bg-slate-700"
-                >
-                  {year}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Mês */}
-        <div className="flex-1 min-w-[200px]">
-          <label className="text-xs text-slate-400 mb-2 block">Mês</label>
-          <MonthSelector
-            selectedMonth={selectedMonth}
-            onSelectMonth={setSelectedMonth}
-          />
-        </div>
-
-        {/* Categoria */}
-        <div className="flex-1 min-w-[200px]">
-          <label className="text-xs text-slate-400 mb-2 block">Categoria</label>
-          <Select
-            onValueChange={(value) => {
-              setSelectedCategory(value !== "0" ? Number(value) : null);
-            }}
-            value={selectedCategory !== null ? String(selectedCategory) : "0"}
-          >
-            <SelectTrigger className="w-full bg-white/5 border-white/20 text-white hover:bg-white/10">
-              <SelectValue>
-                {selectedCategory !== null
-                  ? categories.find((c) => c.id === selectedCategory)?.name ||
-                    "Todas"
-                  : "Todas as categorias"}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent className="bg-slate-800 border-slate-700">
-              <SelectItem value="0" className="text-white hover:bg-slate-700">
-                Todas as categorias
-              </SelectItem>
-              {categories.map((category) => (
-                <SelectItem
-                  key={category.id}
-                  value={String(category.id)}
-                  className="text-white hover:bg-slate-700"
-                >
-                  {category.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+    <div className="grid grid-cols-[5.5rem_1fr] max-[359px]:grid-cols-1 sm:grid-cols-[7rem_1fr] gap-x-3 gap-y-3 px-[calc(var(--tira)+var(--margem))] pb-5 xl:grid-cols-[7rem_1fr_15rem] xl:gap-x-6 xl:px-0">
+      <div>
+        <label htmlFor="filtro-ano" className="sr-only">
+          Ano
+        </label>
+        <select
+          id="filtro-ano"
+          className="campo font-semibold"
+          value={selectedYear}
+          onChange={(e) => setSelectedYear(e.target.value)}
+        >
+          {AVAILABLE_YEARS.map((year) => (
+            <option key={year}>{year}</option>
+          ))}
+        </select>
+      </div>
+      <div className="max-xl:order-last min-[360px]:max-xl:col-span-2">
+        <MonthSelector
+          selectedMonth={selectedMonth}
+          onSelectMonth={setSelectedMonth}
+        />
+      </div>
+      <div>
+        <label htmlFor="filtro-categoria" className="sr-only">
+          Categoria
+        </label>
+        <select
+          id="filtro-categoria"
+          className={`campo font-semibold ${selectedCategory !== null ? "!bg-marca" : ""}`}
+          value={selectedCategory ?? 0}
+          onChange={(e) => setSelectedCategory(Number(e.target.value) || null)}
+        >
+          <option value={0}>Todas as categorias</option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </select>
       </div>
     </div>
   );

@@ -11,12 +11,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/ui/field";
 import transactionService from "@/services/transitionService";
 import { toast } from "sonner";
 import { EditExpenseDialogProps } from "@/types";
 import { useCategories } from "@/hooks/useCategories";
 
+/**
+ * Fora de uso: a edição está desativada desde o commit 03b12dd e nenhuma tela
+ * abre este diálogo. Para religar, conserte a edição e habilite o "Salvar".
+ */
 export function EditExpenseDialog({
   expense,
   onExpenseUpdated,
@@ -41,95 +45,76 @@ export function EditExpenseDialog({
         categoryId,
       });
 
-      toast.success("Despesa atualizada com sucesso!");
+      toast.success("Gasto atualizado.");
       onExpenseUpdated();
       onClose();
     } catch {
-      toast.error("Erro ao atualizar a despesa. Tente novamente.");
+      toast.error("Não foi possível atualizar o gasto. Tente de novo.");
     }
   };
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] bg-slate-900 border-slate-700">
-        <form onSubmit={handleSubmit}>
+      <DialogContent>
+        <form onSubmit={handleSubmit} className="grid gap-5">
           <DialogHeader>
-            <DialogTitle className="text-white">Editar Despesa</DialogTitle>
-            <DialogDescription className="text-slate-400">
-              Atualize os detalhes da despesa abaixo.
+            <DialogTitle>Editar gasto</DialogTitle>
+            <DialogDescription>
+              A edição está desativada por enquanto. Para corrigir, exclua o
+              gasto e lance de novo.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="titulo" className="text-white">
-                Título
-              </Label>
-              <Input
-                id="titulo"
-                placeholder="Ex: Aluguel, Mercado"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                required
-                className="bg-slate-800 text-white border-slate-600"
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="valor" className="text-white">
-                Valor (R$)
-              </Label>
+          <Field id="titulo" rotulo="Descrição">
+            <Input
+              id="titulo"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </Field>
+          <div className="grid grid-cols-2 gap-3 sm:gap-5">
+            <Field id="valor" rotulo="Valor (R$)">
               <Input
                 id="valor"
                 type="number"
                 step="0.01"
-                placeholder="0,00"
                 value={value}
                 onChange={(e) => setValue(Number(e.target.value))}
                 required
-                className="bg-slate-800 text-white border-slate-600"
+                className="numero"
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="data" className="text-white">
-                Data
-              </Label>
+            </Field>
+            <Field id="data" rotulo="Data">
               <Input
                 id="data"
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 required
-                className="bg-slate-800 text-white border-slate-600 [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert"
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="categoria" className="text-white">
-                Categoria
-              </Label>
-              <select
-                id="categoria"
-                value={categoryId || ""}
-                onChange={(e) => setCategoryId(Number(e.target.value))}
-                className="border border-slate-600 rounded-md p-2 bg-slate-800 text-white"
-                required
-              >
-                <option value="" disabled>
-                  Selecione uma categoria
-                </option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            </Field>
           </div>
-          <DialogFooter>
-            <Button
-              type="submit"
-              disabled
-              className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold opacity-60 cursor-not-allowed"
+          <Field id="categoria" rotulo="Categoria">
+            <select
+              id="categoria"
+              className="campo"
+              value={categoryId || ""}
+              onChange={(e) => setCategoryId(Number(e.target.value))}
+              required
             >
-              Salvar
+              <option value="" disabled>
+                Escolha a categoria
+              </option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <DialogFooter>
+            <Button type="submit" disabled>
+              Salvar gasto
             </Button>
           </DialogFooter>
         </form>
