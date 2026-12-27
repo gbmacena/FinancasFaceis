@@ -1,5 +1,6 @@
 import { Router } from "express";
 import authController from "../controllers/authController";
+import { loginLimiter, registerLimiter } from "../middlewares/rateLimit.middleware";
 import { validate } from "../middlewares/validate.middleware";
 import { registerSchema, loginSchema } from "../schemas/authSchema";
 
@@ -38,8 +39,10 @@ const router = Router();
  *         description: Usuário registrado com sucesso
  *       409:
  *         description: Usuário já registrado
+ *       429:
+ *         description: Muitas tentativas
  */
-router.post("/register", validate(registerSchema), authController.register);
+router.post("/register", registerLimiter, validate(registerSchema), authController.register);
 
 /**
  * @swagger
@@ -70,8 +73,10 @@ router.post("/register", validate(registerSchema), authController.register);
  *       200:
  *         description: Login realizado com sucesso
  *       401:
- *         description: Credenciais inválidas
+ *         description: E-mail ou senha incorretos
+ *       429:
+ *         description: Muitas tentativas
  */
-router.post("/login", validate(loginSchema), authController.login);
+router.post("/login", loginLimiter, validate(loginSchema), authController.login);
 
 export default router;

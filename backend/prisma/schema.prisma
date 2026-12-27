@@ -23,7 +23,7 @@ model User {
 model Entries {
   id                 Int               @id @default(autoincrement())
   uuid               String            @default(uuid())
-  value              Float
+  valueInCents       Int
   date               DateTime
   userId             Int
   recurringExpenseId Int?
@@ -37,7 +37,7 @@ model Expense {
   id                 Int           @id @default(autoincrement())
   uuid               String        @unique @default(uuid())
   title              String
-  value              Float
+  valueInCents       Int
   date               DateTime
   categoryId         Int?
   userId             Int
@@ -60,32 +60,32 @@ model Category {
 }
 
 model Installment {
-  id        Int      @id @default(autoincrement())
-  uuid      String   @default(uuid())
-  title     String
-  expenseId Int
-  value     Float
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  date      DateTime
-  expense   Expense  @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  id           Int      @id @default(autoincrement())
+  uuid         String   @default(uuid())
+  title        String
+  expenseId    Int
+  valueInCents Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  date         DateTime
+  expense      Expense  @relation(fields: [expenseId], references: [id], onDelete: Cascade)
 }
 
 model RecurringExpense {
-  id          Int       @id @default(autoincrement())
-  uuid        String    @default(uuid())
-  userId      Int
-  title       String
-  value       Float
-  categoryId  Int?
-  nextDueDate DateTime
-  frequency   String
-  endDate     DateTime?
-  entries     Entries[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  category    Category? @relation(fields: [categoryId], references: [id])
-  user        User      @relation(fields: [userId], references: [id])
+  id           Int       @id @default(autoincrement())
+  uuid         String    @default(uuid())
+  userId       Int
+  title        String
+  valueInCents Int
+  categoryId   Int?
+  nextDueDate  DateTime
+  frequency    String
+  endDate      DateTime?
+  entries      Entries[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  category     Category? @relation(fields: [categoryId], references: [id])
+  user         User      @relation(fields: [userId], references: [id])
 }
 
 enum CategoryType {

@@ -40,26 +40,33 @@ export interface DashboardFilters {
 export interface ExpenseListItem {
   uuid: string;
   title: string;
-  value: number;
+  valueInCents: number;
   category: {
     name: string;
   };
   date: Date;
 }
 
+export interface EntryListItem {
+  uuid: string;
+  valueInCents: number;
+  date: Date;
+}
+
 export interface DashboardResponse {
   user: {
     name: string;
-    balance: number;
-    income: number;
-    expenses: number;
+    balanceInCents: number;
+    incomeInCents: number;
+    expensesInCents: number;
   };
+  entries: EntryListItem[];
   expenses: ExpenseListItem[];
 }
 
 export interface CreateExpenseData {
   title: string;
-  value: number;
+  valueInCents: number;
   date: string;
   categoryId?: number;
   installments?: number;
@@ -69,17 +76,17 @@ export interface CreateExpenseData {
 
 export interface CreateExpenseResponse {
   message?: string;
-  balance?: number;
+  balanceInCents?: number;
 }
 
 export interface EntryData {
-  value: number;
+  valueInCents: number;
   date: string;
 }
 
 export interface UpdateExpenseData {
   title?: string;
-  value?: number;
+  valueInCents?: number;
   date?: string;
   categoryId?: number;
 }

@@ -18,7 +18,18 @@ import { toast } from "sonner";
 import { PlusIcon } from "lucide-react";
 import { Expense } from "@/types";
 import { useCategories } from "@/hooks/useCategories";
-import { formatCurrency } from "@/utils/formatCurrency";
+import { formatCurrency, lerCentavos } from "@/utils/formatCurrency";
+
+/** Em centavos. A API recusa acima disso. */
+const VALOR_MAXIMO = 1_000_000_000;
+const PARCELAS_MAXIMO = 60;
+const ANOS_MAXIMO = 5;
+
+const passaDoLimite = (inicio: string, fim: string) => {
+  const limite = new Date(inicio);
+  limite.setUTCFullYear(limite.getUTCFullYear() + ANOS_MAXIMO);
+  return new Date(fim) > limite;
+};
 
 type Repeticao = "uma-vez" | "parcelado" | "todo-mes";
 
@@ -31,7 +42,7 @@ export function TransactionDialog({
   const initialFormState = {
     type: "entrada" as "entrada" | "saida",
     title: "",
-    value: 0,
+    valueInCents: 0,
     formattedValue: "R$ 0,00",
     date: "",
     categoryId: undefined,
@@ -47,6 +58,8 @@ export function TransactionDialog({
   >(initialFormState);
   const [repeticao, setRepeticao] = useState<Repeticao>("uma-vez");
   const [erroDoValor, setErroDoValor] = useState("");
+  const [erroDasParcelas, setErroDasParcelas] = useState("");
+  const [erroDaDataFinal, setErroDaDataFinal] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const categories = useCategories();
 
@@ -54,10 +67,14 @@ export function TransactionDialog({
     setTransactionData(initialFormState);
     setRepeticao("uma-vez");
     setErroDoValor("");
+    setErroDasParcelas("");
+    setErroDaDataFinal("");
   };
 
   const handleRepeticao = (nova: Repeticao) => {
     setRepeticao(nova);
+    setErroDasParcelas("");
+    setErroDaDataFinal("");
     setTransactionData((prev) => ({
       ...prev,
       installments: nova === "parcelado" ? prev.installments : undefined,
@@ -78,27 +95,48 @@ export function TransactionDialog({
 
   const handleValueChange = (value: string) => {
     setErroDoValor("");
-    const numericValue = value.replace(/\D/g, "");
-
-    const formattedValue = new Intl.NumberFormat("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    }).format(Number(numericValue) / 100);
+    const valueInCents = lerCentavos(value);
 
     setTransactionData((prev) => ({
       ...prev,
-      value: Number(numericValue) / 100,
-      formattedValue,
+      valueInCents,
+      formattedValue: formatCurrency(valueInCents),
     }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!transactionData.value || transactionData.value <= 0) {
-      setErroDoValor("Digite um valor maior que zero.");
+    const erro =
+      transactionData.valueInCents <= 0
+        ? "Digite um valor maior que zero."
+        : transactionData.valueInCents > VALOR_MAXIMO
+          ? `O valor máximo é ${formatCurrency(VALOR_MAXIMO)}.`
+          : "";
+    if (erro) {
+      setErroDoValor(erro);
       document.getElementById("valor")?.focus();
       return;
+    }
+
+    if (transactionData.type === "saida") {
+      const { installments = 1, valueInCents, date, endDate } = transactionData;
+      const erroNasParcelas =
+        installments > PARCELAS_MAXIMO
+          ? `O máximo é ${PARCELAS_MAXIMO} parcelas.`
+          : installments > valueInCents
+            ? "O valor é baixo demais para tantas parcelas."
+            : "";
+      if (erroNasParcelas) {
+        setErroDasParcelas(erroNasParcelas);
+        document.getElementById("parcelas")?.focus();
+        return;
+      }
+      if (endDate && passaDoLimite(date, endDate)) {
+        setErroDaDataFinal(`Escolha até ${ANOS_MAXIMO} anos depois do começo.`);
+        document.getElementById("data-final")?.focus();
+        return;
+      }
     }
 
     setIsSaving(true);
@@ -112,13 +150,13 @@ export function TransactionDialog({
 
       if (transactionData.type === "entrada") {
         await transactionService.createEntry(userId, {
-          value: transactionData.value,
+          valueInCents: transactionData.valueInCents,
           date: transactionData.date,
         });
       } else {
         await transactionService.createExpense(userId, {
           title: transactionData.title,
-          value: transactionData.value,
+          valueInCents: transactionData.valueInCents,
           date: transactionData.date,
           categoryId: transactionData.categoryId,
           installments: transactionData.installments ?? 1,
@@ -157,8 +195,8 @@ export function TransactionDialog({
         ? "O valor de cada mês."
         : undefined;
   const dicaDasParcelas =
-    parcelas > 1 && transactionData.value > 0
-      ? `${parcelas} parcelas de ${formatCurrency(transactionData.value / parcelas)}, uma por mês.`
+    parcelas > 1 && transactionData.valueInCents > 0
+      ? `${parcelas} parcelas de ${formatCurrency(Math.round(transactionData.valueInCents / parcelas))}, uma por mês.`
       : "O total é dividido em partes iguais, uma por mês.";
 
   return (
@@ -319,6 +357,7 @@ export function TransactionDialog({
                   id="parcelas"
                   rotulo="Número de parcelas"
                   dica={dicaDasParcelas}
+                  erro={erroDasParcelas}
                 >
                   <Input
                     id="parcelas"
@@ -327,10 +366,16 @@ export function TransactionDialog({
                     min={1}
                     step={1}
                     value={transactionData.installments || ""}
-                    onChange={(e) =>
-                      handleChange("installments", Number(e.target.value))
-                    }
-                    aria-describedby="parcelas-dica"
+                    onChange={(e) => {
+                      setErroDasParcelas("");
+                      handleChange("installments", Number(e.target.value));
+                    }}
+                    aria-describedby={descricao(
+                      "parcelas",
+                      erroDasParcelas,
+                      dicaDasParcelas,
+                    )}
+                    aria-invalid={Boolean(erroDasParcelas)}
                     required
                   />
                 </Field>
@@ -340,14 +385,23 @@ export function TransactionDialog({
                   id="data-final"
                   rotulo="Repete até"
                   dica="O gasto entra em cada mês até esta data."
+                  erro={erroDaDataFinal}
                 >
                   <Input
                     id="data-final"
                     type="date"
                     min={transactionData.date || undefined}
                     value={transactionData.endDate}
-                    onChange={(e) => handleChange("endDate", e.target.value)}
-                    aria-describedby="data-final-dica"
+                    onChange={(e) => {
+                      setErroDaDataFinal("");
+                      handleChange("endDate", e.target.value);
+                    }}
+                    aria-describedby={descricao(
+                      "data-final",
+                      erroDaDataFinal,
+                      true,
+                    )}
+                    aria-invalid={Boolean(erroDaDataFinal)}
                     required
                   />
                 </Field>

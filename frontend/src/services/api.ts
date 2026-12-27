@@ -31,7 +31,10 @@ api.interceptors.response.use(
         error.config?.url?.includes("/auth/register");
 
       if (!isAuthRoute) {
-        toast.error("Sua sessão terminou. Entre de novo para ver o extrato.");
+        // Com id: duas buscas recusadas juntas mostram um aviso só.
+        toast.error("Sua sessão terminou. Entre de novo para ver o extrato.", {
+          id: "sessao",
+        });
         removeItem("accessToken");
         removeItem("user");
 

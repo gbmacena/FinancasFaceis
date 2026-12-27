@@ -22,9 +22,3 @@ export const loginSchema = z.object({
       .regex(/[\W_]/, "The password must contain at least one special character"),
   }),
 });
-
-export const refreshTokenSchema = z.object({
-  body: z.object({
-    refreshToken: z.string().nonempty("The refresh token is required"),
-  }),
-});

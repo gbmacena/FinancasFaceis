@@ -8,7 +8,9 @@
   },
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node -r ts-node/register/transpile-only --test tests/installments.test.ts tests/api.test.ts",
+    "lint": "eslint src prisma tests",
+    "typecheck": "tsc --noEmit",
     "build": "tsup src/index.ts",
     "start": "node dist/index.js",
     "seed": "ts-node  prisma/seed.ts"
@@ -27,9 +29,9 @@
     "globals": "^16.0.0",
     "prisma": "^6.7.0",
     "ts-node-dev": "^2.0.0",
+    "tsup": "^8.4.0",
     "typescript": "^5.8.3",
-    "typescript-eslint": "^8.31.1",
-    "tsup": "^8.4.0"
+    "typescript-eslint": "^8.31.1"
   },
   "dependencies": {
     "@prisma/client": "^6.7.0",
@@ -37,6 +39,7 @@
     "cors": "^2.8.5",
     "dotenv": "^16.5.0",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.2",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1",

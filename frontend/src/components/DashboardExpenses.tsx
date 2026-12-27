@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { PrinterIcon } from "lucide-react";
+import { FileDownIcon } from "lucide-react";
 import { DashboardTable } from "@/components/DashboardTable";
 import type { Destaque } from "@/components/DashboardCharts";
 import { Expense } from "@/types";
@@ -55,8 +55,8 @@ export function DashboardExpenses({
         </h2>
         {!vazia && (
           <Button variant="outline" onClick={onPrint} disabled={desatualizado}>
-            <PrinterIcon className="size-5" />
-            Imprimir
+            <FileDownIcon className="size-5" />
+            Salvar em PDF
           </Button>
         )}
       </div>
@@ -75,26 +75,20 @@ export function DashboardExpenses({
             ) : (
               <>
                 Nenhum gasto registrado em {nomeDoMes(mes)}. Use &quot;Novo
-                lançamento&quot; para anotar o primeiro. Entradas não aparecem
-                aqui: elas vão direto para o saldo.
+                lançamento&quot; para anotar o primeiro.
               </>
             )}
           </p>
           <div className="pauta h-[280px]" aria-hidden="true" />
         </>
       ) : (
-        <>
-          <DashboardTable
-            expenses={expenses}
-            mes={mes}
-            categoria={categoria}
-            destaque={destaque}
-            onRemove={onRemove}
-          />
-          <p className="margem pb-8 text-[0.9375rem] text-tinta-2">
-            As entradas são somadas no saldo e não aparecem linha a linha.
-          </p>
-        </>
+        <DashboardTable
+          expenses={expenses}
+          mes={mes}
+          categoria={categoria}
+          destaque={destaque}
+          onRemove={onRemove}
+        />
       )}
     </section>
   );

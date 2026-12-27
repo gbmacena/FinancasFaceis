@@ -2,22 +2,9 @@ import api from "./api";
 import { Expense } from "@/types";
 
 const transactionService = {
-  updateExpense: async (
-    expenseId: string,
-    updateData: Partial<Pick<Expense, "title" | "value" | "date">> & {
-      categoryId?: number;
-    }
-  ): Promise<{ message: string }> => {
-    const response = await api.put(
-      `/api/transactions/expenses/${expenseId}`,
-      updateData
-    );
-    return response.data;
-  },
-
   createEntry: async (
     userId: string,
-    entryData: Pick<Expense, "value" | "date">
+    entryData: Pick<Expense, "valueInCents" | "date">
   ): Promise<{ message: string }> => {
     const response = await api.post(
       `/api/transactions/${userId}/entries`,

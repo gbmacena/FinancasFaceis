@@ -1,9 +1,8 @@
-import { PrismaClient, CategoryType } from "@prisma/client";
+import { CategoryType } from "@prisma/client";
+import { prisma } from "../utils/prisma";
 import { createError } from "../utils/customError";
 import { typeError, UpdateUserData, DashboardFilters, DashboardResponse } from "../types/index";
 import { userDto } from "../dtos/userDto";
-
-const prisma = new PrismaClient();
 
 const userService = {
   getUser: async (userId: string) => {
@@ -67,8 +66,8 @@ const userService = {
       const startDate = new Date(Date.UTC(yearNum, monthNum, 1, 0, 0, 0));
       const endDate = new Date(Date.UTC(yearNum, monthNum + 1, 1, 0, 0, 0));
 
-      const [income, expenses] = await Promise.all([
-        prisma.entries.aggregate({
+      const [entries, expenses] = await Promise.all([
+        prisma.entries.findMany({
           where: {
             userId: user.id,
             date: {
@@ -76,7 +75,8 @@ const userService = {
               lt: endDate,
             },
           },
-          _sum: { value: true },
+          select: { uuid: true, valueInCents: true, date: true },
+          orderBy: [{ date: "desc" }, { id: "desc" }],
         }),
         prisma.expense.aggregate({
           where: {
@@ -86,7 +86,7 @@ const userService = {
               lt: endDate,
             },
           },
-          _sum: { value: true },
+          _sum: { valueInCents: true },
         }),
       ]);
 
@@ -107,7 +107,7 @@ const userService = {
         select: {
           uuid: true,
           title: true,
-          value: true,
+          valueInCents: true,
           category: {
             select: {
               name: true,
@@ -117,15 +117,17 @@ const userService = {
         },
       });
 
-      const balance = (income._sum.value || 0) - (expenses._sum.value || 0);
+      const incomeInCents = entries.reduce((sum, entry) => sum + entry.valueInCents, 0);
+      const expensesInCents = expenses._sum.valueInCents || 0;
 
       return {
         user: {
           name: user.name,
-          balance,
-          income: income._sum.value || 0,
-          expenses: expenses._sum.value || 0,
+          balanceInCents: incomeInCents - expensesInCents,
+          incomeInCents,
+          expensesInCents,
         },
+        entries,
         expenses: expenseList,
       };
     } catch (error) {
