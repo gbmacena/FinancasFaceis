@@ -1,10 +1,8 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../utils/prisma";
 import { splitInstallments } from "../utils/installments";
 import { createError } from "../utils/customError";
 import { CreateExpenseData, typeError } from "../types/index";
 import { EntryData, UpdateExpenseData, CreateExpenseResponse } from "../types/index";
-
-const prisma = new PrismaClient();
 
 const transactionService = {
   createEntry: async (userId: string, data: EntryData) => {

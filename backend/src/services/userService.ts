@@ -1,9 +1,8 @@
-import { PrismaClient, CategoryType } from "@prisma/client";
+import { CategoryType } from "@prisma/client";
+import { prisma } from "../utils/prisma";
 import { createError } from "../utils/customError";
 import { typeError, UpdateUserData, DashboardFilters, DashboardResponse } from "../types/index";
 import { userDto } from "../dtos/userDto";
-
-const prisma = new PrismaClient();
 
 const userService = {
   getUser: async (userId: string) => {

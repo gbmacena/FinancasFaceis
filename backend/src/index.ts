@@ -19,7 +19,8 @@ app.use(
     origin: [
       "http://localhost:3000",
       "https://financas-faceis.vercel.app",
-      "https://financas-faceis-cpf2vl2z4-gabriel-macenas-projects-1f1e12d1.vercel.app",
+      // Outros endereços do front, separados por vírgula.
+      ...(process.env.CORS_ORIGIN?.split(",") ?? []),
     ],
     methods: "*",
     allowedHeaders: "*",

@@ -1,10 +1,8 @@
 import bcrypt from "bcryptjs";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../utils/prisma";
 import { createError } from "../utils/customError";
 import { typeError, LoginParams, LoginResponse, RegisterParams, RegisterResponse } from "../types";
 import { generateToken } from "../utils/jwt.utils";
-
-const prisma = new PrismaClient();
 
 // Comparado quando o e-mail não existe, para a resposta levar o mesmo tempo.
 const FAKE_HASH = bcrypt.hashSync("e-mail sem conta", 10);
