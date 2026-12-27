@@ -143,6 +143,17 @@
     border-bottom: 6px double var(--color-tinta);
   }
 
+  /* Os tamanhos seguem a largura da folha, não a da janela. */
+  .conta {
+    container-type: inline-size;
+  }
+  .conta-parcela {
+    font-size: clamp(1.25rem, 7cqi, 2.5rem);
+  }
+  .conta-saldo {
+    font-size: min(7.25rem, 15.5cqi, 100cqi / var(--saldo-em));
+  }
+
   .extrato {
     width: 100%;
     border-collapse: collapse;
@@ -174,6 +185,33 @@
   }
   .extrato .direita {
     text-align: right;
+  }
+  .extrato .valor {
+    font-size: 1.125rem;
+  }
+  .extrato .valor-total {
+    font-size: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .extrato .valor {
+      font-size: 1.25rem;
+    }
+    .extrato .valor-total {
+      font-size: 1.5rem;
+    }
+  }
+  @media (max-width: 359px) {
+    .extrato :is(.valor, .valor-total) {
+      font-size: 1rem;
+    }
+  }
+  /* Totais de 100 mil para cima, no celular. */
+  @media (max-width: 479px) {
+    .extrato[data-longo] .valor,
+    .extrato[data-longo] .valor-total {
+      font-size: 0.875rem;
+      letter-spacing: -0.02em;
+    }
   }
   .extrato tbody tr:nth-child(odd) {
     background: var(--color-faixa);
@@ -322,6 +360,7 @@
 .riscado {
   background: linear-gradient(var(--color-marca) 0 0) 0 70% / 100% 82% no-repeat;
   display: inline-block;
+  white-space: nowrap;
   padding: 0.06em 0.12em 0.04em;
   margin-left: -0.12em;
   animation: marcar 0.7s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;

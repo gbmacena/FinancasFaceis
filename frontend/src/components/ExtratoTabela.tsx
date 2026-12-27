@@ -36,8 +36,10 @@ export function ExtratoTabela({
   // Sem a coluna de notas à vista, o valor é a última coluna.
   const folga = notas ? "max-xl:!pr-(--margem)" : "";
 
+  const total = formatNumber(somarGastos(gastos));
+
   return (
-    <table className="extrato">
+    <table className="extrato" data-longo={total.length > 9 || undefined}>
       <caption className="sr-only">{legenda}</caption>
       <thead>
         <tr>
@@ -93,14 +95,14 @@ export function ExtratoTabela({
                   </span>
                 </time>
               </td>
-              <td className="leading-snug wrap-anywhere">
-                <span className="texto-marcado font-semibold">{titulo}</span>
+              <td className="leading-snug [overflow-wrap:anywhere]">
+                <span className="texto-marcado font-semibold md:mr-3">{titulo}</span>
                 {parcela && (
-                  <span className="text-sm text-tinta-2 max-md:block md:ml-3">
+                  <span className="text-sm whitespace-nowrap text-tinta-2 max-md:block md:inline-block">
                     {parcela}
                   </span>
                 )}
-                <span className="block text-sm text-tinta-2 md:hidden">
+                <span className="block text-sm whitespace-nowrap text-tinta-2 md:hidden">
                   {nomeDaCategoria(gasto)}
                 </span>
                 {nota && (
@@ -117,9 +119,7 @@ export function ExtratoTabela({
                   {acoes(gasto)}
                 </td>
               )}
-              <td
-                className={`direita numero text-lg font-semibold md:text-xl ${folga}`}
-              >
+              <td className={`direita numero valor font-semibold ${folga}`}>
                 −{formatNumber(Math.abs(gasto.value))}
               </td>
               {notas && (
@@ -138,12 +138,8 @@ export function ExtratoTabela({
           </th>
           <td className="max-md:hidden" />
           {acoes && <td />}
-          <td
-            className={`direita numero text-xl font-extrabold md:text-2xl ${folga}`}
-          >
-            <span className="fechado inline-block py-1">
-              −{formatNumber(somarGastos(gastos))}
-            </span>
+          <td className={`direita numero valor-total font-extrabold ${folga}`}>
+            <span className="fechado inline-block py-1">−{total}</span>
           </td>
           {notas && <td className="max-xl:hidden" />}
         </tr>

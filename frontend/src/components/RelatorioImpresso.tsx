@@ -64,7 +64,9 @@ export function RelatorioImpresso({
             ))}
             <div className="mt-1 flex items-baseline justify-between border-t-2 border-b-[5px] border-black py-2 [border-bottom-style:double]">
               <dt className="text-[12pt]">Saldo do mês</dt>
-              <dd className="largo text-[24pt]">
+              <dd
+                className={`largo ${Math.abs(user.balance) < 1e5 ? "text-[24pt]" : "text-[15pt]"}`}
+              >
                 {user.balance < 0 && "−"}
                 {formatNumber(Math.abs(user.balance))}
               </dd>

@@ -16,9 +16,9 @@ export function AuthShell({ titulo, children, rodape }: AuthShellProps) {
   const gastos = somarGastos(EXEMPLO_DEZEMBRO);
 
   return (
-    <div className="mx-auto grid min-h-dvh max-w-[1320px] lg:grid-cols-[minmax(0,33rem)_minmax(0,1fr)] lg:gap-10">
+    <div className="mx-auto grid min-h-dvh max-w-[1320px] justify-center lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[minmax(0,33rem)_minmax(0,1fr)] xl:gap-10 max-lg:grid-cols-[minmax(0,33rem)]">
       <main className="folha">
-        <div className="margem flex min-h-dvh flex-col py-4 sm:px-10">
+        <div className="margem flex min-h-dvh flex-col py-4 xl:px-10">
           <Link
             href="/"
             className="inline-flex min-h-11 items-center self-start"

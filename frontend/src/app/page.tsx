@@ -25,11 +25,13 @@ export default function Home() {
 
         <main>
           <section className="margem grid gap-7 pt-9 pb-9 lg:pt-12">
-            <h1 className="largo text-[clamp(2.4rem,10.4vw,8.5rem)] leading-[0.94]">
-              O mês inteiro
-              <br />
-              <span className="riscado">numa folha só</span>
-            </h1>
+            <div className="@container">
+              <h1 className="largo text-[min(8.5rem,11.7cqi)] leading-[0.94]">
+                O mês inteiro
+                <br />
+                <span className="riscado">numa folha só</span>
+              </h1>
+            </div>
             <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-10">
               <p className="max-w-[46ch] text-lg leading-snug lg:text-xl lg:leading-snug">
                 Anote o que entra e o que sai. O extrato soma, separa por
@@ -70,8 +72,8 @@ export default function Home() {
                   O que pesou no mês
                 </h2>
                 <p className="mt-4 text-lg leading-snug">
-                  Os mesmos gastos, em ordem de tamanho. No seu extrato, passe
-                  por uma barra e as linhas daquela categoria ficam marcadas.
+                  Os mesmos gastos, em ordem de tamanho. No seu extrato, escolha
+                  uma barra e as linhas daquela categoria ficam marcadas.
                 </p>
               </div>
               <div className="grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-10 md:grid-cols-2">

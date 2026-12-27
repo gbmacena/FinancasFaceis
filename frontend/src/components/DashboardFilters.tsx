@@ -25,7 +25,7 @@ export function DashboardFilters({
   categories,
 }: DashboardFiltersProps) {
   return (
-    <div className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-3 px-[calc(var(--tira)+var(--margem))] pb-5 xl:grid-cols-[7rem_1fr_15rem] xl:gap-x-6 xl:px-0">
+    <div className="grid grid-cols-[5.5rem_1fr] max-[359px]:grid-cols-1 sm:grid-cols-[7rem_1fr] gap-x-3 gap-y-3 px-[calc(var(--tira)+var(--margem))] pb-5 xl:grid-cols-[7rem_1fr_15rem] xl:gap-x-6 xl:px-0">
       <div>
         <label htmlFor="filtro-ano" className="sr-only">
           Ano
@@ -41,7 +41,7 @@ export function DashboardFilters({
           ))}
         </select>
       </div>
-      <div className="max-xl:order-last max-xl:col-span-2">
+      <div className="max-xl:order-last min-[360px]:max-xl:col-span-2">
         <MonthSelector
           selectedMonth={selectedMonth}
           onSelectMonth={setSelectedMonth}
