@@ -1,8 +1,6 @@
 import jwt from "jsonwebtoken";
-import dotenv from "dotenv";
-dotenv.config();
+import { JWT_SECRET } from "../config";
 
-const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRATION = "2h";
 
 export const generateToken = (payload: object): string => {

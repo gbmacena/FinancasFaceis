@@ -39,8 +39,9 @@ const transactionController = {
       });
     } catch (error) {
       const customError = error as typeError;
+      if (!customError.statusCode) console.error("Erro interno ao criar gasto:", error);
       res.status(customError.statusCode || 500).json({
-        message: customError.message || "Error creating expense",
+        message: customError.statusCode ? customError.message : "Internal error while creating expense",
       });
     }
   },

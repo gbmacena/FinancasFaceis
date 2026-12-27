@@ -1,3 +1,4 @@
+import "./config";
 import express from "express";
 import cors from "cors";
 import authRouter from "./routes/authRoutes";
