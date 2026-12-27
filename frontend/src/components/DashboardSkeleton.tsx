@@ -30,7 +30,7 @@ export function DashboardSkeleton() {
       </div>
       <div
         aria-hidden="true"
-        className="hidden gap-7 pt-20 lg:grid xl:pr-0 lg:pr-6"
+        className="hidden gap-7 pt-20 lg:grid lg:pr-[calc(var(--tira)+var(--margem))] xl:pr-0"
       >
         {LINHAS.map((largura, i) => (
           <div key={i} className={`espera h-2 !bg-mesa-2 ${largura}`} />

@@ -135,12 +135,15 @@ export function useDashboard(categories: Category[]) {
     setDeleteDialogOpen(false);
   };
 
-  // A linha excluída some; o foco vai para o título da lista.
+  // Cancelou: o foco volta ao botão da linha. Excluiu: a linha some e o foco
+  // vai para o título da lista.
   const handleDeleteDialogClosed = (event: Event) => {
-    if (!deletedRef.current) return;
-    deletedRef.current = false;
     event.preventDefault();
-    document.getElementById("gastos")?.focus();
+    const botao = deletedRef.current
+      ? null
+      : document.getElementById(`excluir-${expenseToDelete?.uuid}`);
+    deletedRef.current = false;
+    (botao ?? document.getElementById("gastos"))?.focus();
   };
 
   const handlePrint = () => {

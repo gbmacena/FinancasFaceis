@@ -21,6 +21,12 @@ interface RelatorioImpressoProps {
 const dia = (data: string) =>
   new Date(data).toLocaleDateString("pt-BR", { timeZone: "UTC" });
 
+const LINHAS_COM_O_TOTAL = 5;
+
+/** Zero sai sem sinal, como na tela. */
+const comSinal = (sinal: string, valor: number) =>
+  `${valor > 0 ? sinal : ""}${formatNumber(valor)}`;
+
 /** Só existe no papel: aparece com @media print. */
 export function RelatorioImpresso({
   user,
@@ -30,8 +36,8 @@ export function RelatorioImpresso({
 }: RelatorioImpressoProps) {
   const total = somarGastos(expenses);
   const conta = [
-    ["Entradas", `+${formatNumber(user.income)}`],
-    ["Gastos", `−${formatNumber(Math.abs(user.expenses))}`],
+    ["Entradas", comSinal("+", user.income)],
+    ["Gastos", comSinal("−", Math.abs(user.expenses))],
   ];
 
   return (
@@ -52,7 +58,7 @@ export function RelatorioImpresso({
         </div>
       </header>
 
-      <div className="numero grid grid-cols-2 gap-x-12 py-5">
+      <div className="numero grid grid-cols-2 gap-x-12 py-3">
         <section>
           <h2 className="mb-1 text-[12pt] font-bold">Conta do mês (R$)</h2>
           <dl>
@@ -105,31 +111,36 @@ export function RelatorioImpresso({
         <tbody>
           {maisRecentesPrimeiro(expenses)
             .reverse()
-            .map((gasto) => (
+            .map((gasto, i) => (
               <tr
                 key={gasto.uuid}
-                className="break-inside-avoid border-b border-neutral-300 odd:bg-[#e6f3e8] [print-color-adjust:exact]"
+                className={`break-inside-avoid border-b border-neutral-300 odd:bg-[#e6f3e8] [print-color-adjust:exact] ${
+                  // As últimas linhas viram a página junto com o total.
+                  i > expenses.length - LINHAS_COM_O_TOTAL
+                    ? "break-before-avoid"
+                    : ""
+                }`}
               >
-                <td className="numero py-1.5 pr-4 pl-1">{dia(gasto.date)}</td>
-                <td className="py-1.5 pr-4">{gasto.title}</td>
-                <td className="py-1.5 pr-4 whitespace-nowrap">
+                <td className="numero py-1 pr-4 pl-1">{dia(gasto.date)}</td>
+                <td className="py-1 pr-4">{gasto.title}</td>
+                <td className="py-1 pr-4 whitespace-nowrap">
                   {nomeDaCategoria(gasto)}
                 </td>
-                <td className="numero py-1.5 pr-1 text-right font-semibold">
+                <td className="numero py-1 pr-1 text-right font-semibold">
                   −{formatNumber(Math.abs(gasto.value))}
                 </td>
               </tr>
             ))}
         </tbody>
       </table>
-      <div className="numero mt-2 flex break-inside-avoid items-baseline justify-between border-b-[5px] border-black px-1 py-2 text-[13pt] font-bold [border-bottom-style:double]">
+      <div className="numero mt-2 flex break-inside-avoid break-before-avoid items-baseline justify-between border-b-[5px] border-black px-1 py-1 text-[13pt] font-bold [border-bottom-style:double]">
         <span>
           {categoria ? `Total em ${categoria}` : "Total de gastos"} (
           {plural(expenses.length, "gasto", "gastos")})
         </span>
-        <span>−{formatNumber(total)}</span>
+        <span>{comSinal("−", total)}</span>
       </div>
-      <p className="mt-3">
+      <p className="mt-2 break-before-avoid">
         As entradas aparecem somadas na conta do mês. Esta lista mostra só os
         gastos.
       </p>

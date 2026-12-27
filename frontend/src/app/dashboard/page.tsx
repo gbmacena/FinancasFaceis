@@ -110,7 +110,7 @@ export default function DashboardPage() {
             {mostrarGraficos && (
               <aside
                 aria-label="Gráficos do mês"
-                className="grid grid-cols-[minmax(0,1fr)] gap-10 px-[calc(var(--tira)+var(--margem))] lg:px-0 lg:pt-7 lg:pr-6 xl:pr-0 lg:[@media(min-height:850px)]:sticky lg:[@media(min-height:850px)]:top-16"
+                className="grid grid-cols-[minmax(0,1fr)] gap-10 px-[calc(var(--tira)+var(--margem))] lg:px-0 lg:pt-7 lg:pr-[calc(var(--tira)+var(--margem))] xl:pr-0 lg:[@media(min-height:850px)]:sticky lg:[@media(min-height:850px)]:top-16"
               >
                 <DashboardCharts
                   expenses={dashboardData.expenses}

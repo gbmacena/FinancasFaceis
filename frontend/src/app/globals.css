@@ -378,7 +378,7 @@
 @media print {
   @page {
     size: A4;
-    margin: 14mm;
+    margin: 12mm 14mm;
   }
   html,
   body {

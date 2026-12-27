@@ -41,6 +41,7 @@ export function DashboardTable({
       }
       acoes={(gasto) => (
         <Button
+          id={`excluir-${gasto.uuid}`}
           variant="icon"
           onClick={() => onRemove(gasto)}
           title="Excluir"
