@@ -1,10 +1,10 @@
-# 💰 FinançasFáceis
+# FinançasFáceis
 
-**Sistema de gerenciamento financeiro pessoal**, desenvolvido para facilitar o controle de entradas, saídas, parcelamentos e compras recorrentes. O projeto foi criado com foco em aprendizado, organização financeira e evolução prática com tecnologias modernas de desenvolvimento web.
+Controle de gastos pessoais em forma de extrato: mostra o que entrou, o que saiu, quanto sobrou no mês e se você gastou mais ou menos que no mês anterior.
 
----
+[Site](https://financas-faceis.vercel.app) · [Documentação da API](https://financasfaceis-backend.onrender.com/api-docs)
 
-## 🖼️ Telas
+## Telas
 
 ### Painel do mês
 
@@ -18,45 +18,30 @@
 
 ![Relatório do mês em PDF, tamanho A4](previews/relatorio.png)
 
----
+## O que faz
 
-## ✨ Funcionalidades
+- Registra entradas e gastos, com filtro por mês, ano e categoria
+- Compara os gastos com o mês anterior, no total e por categoria
+- Divide compras em até 60 parcelas
+- Repete gastos mensais por até 5 anos
+- Gera o relatório do mês em PDF
 
-- ✅ Cadastro de entradas e saídas financeiras
-- ✅ Suporte a parcelamentos mensais, em até 60 vezes, com as parcelas fechando o total
-- ✅ Suporte a gastos recorrentes, por até 5 anos
-- ✅ Dinheiro em centavos inteiros no banco, na API e nas somas
-- ✅ Painel financeiro com saldo, entradas e saídas
-- ✅ Filtro por mês, ano e categoria
-- ✅ Relatório mensal para salvar em PDF ou imprimir
-- ✅ Autenticação via JWT
-- ✅ Documentação da API com Swagger
-- ✅ Interface responsiva
+## Como funciona
 
----
+O site em Next.js conversa com uma API em Express, que valida os dados com Zod e grava no PostgreSQL pelo Prisma. O login devolve um token JWT, e a API só entrega ou altera os dados da própria conta.
 
-## 🛠️ Tecnologias utilizadas
+## Decisões técnicas
 
-### 🔹 Backend
-- **Node.js**
-- **TypeScript**
-- **Prisma**
-- **PostgreSQL**
-- **Zod**
-- **JWT**
-- **Swagger**
+- **Dinheiro em centavos inteiros.** No banco, na API e nas somas. Assim, 0,10 + 0,20 − 0,30 dá zero.
+- **Parcelas que fecham o total.** R$ 100 em 3 vezes vira 33,34 + 33,33 + 33,33. Compra no dia 31 cai no último dia dos meses mais curtos.
+- **Comparação justa.** No mês em andamento, os dois meses contam só até o dia de hoje.
 
-### 🔹 Frontend
-- **React com Next.js**
-- **TypeScript**
-- **Tailwind CSS**
-- **React Hook Form**
-- **Zod**
-- **Shadcn UI**
+## Tecnologias
 
----
+- **Frontend:** Next.js, TypeScript, Tailwind CSS, shadcn/ui, React Hook Form, Zod e Chart.js
+- **Backend:** Node.js, Express, TypeScript, Prisma, PostgreSQL, Zod, JWT e Swagger
 
-## 💻 Como rodar
+## Como rodar
 
 Precisa de Node.js 20 e PostgreSQL, com um banco vazio criado.
 
@@ -106,14 +91,6 @@ Na pasta `backend`, com o `.env` apontando para um banco de teste já migrado e 
 npm test
 ```
 
----
-
-## 🚀 Acesse o projeto
-🔗 [Projeto online (Vercel)](https://financas-faceis.vercel.app)  
-📄 [Documentação da API (Swagger)](https://financasfaceis-backend.onrender.com/api-docs)  
-
----
-
-## 👨‍💻 Autor
+## Autor
 
 Desenvolvido por **Gabriel Macena**
