@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import transactionService from "../services/transactionService";
+import { AuthenticatedRequest } from "../middlewares/auth.middlewares";
 import { typeError } from "../types/index";
 
 const transactionController = {
@@ -43,7 +44,7 @@ const transactionController = {
       });
     }
   },
-  updateExpense: async (req: Request, res: Response) => {
+  updateExpense: async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { expenseId } = req.params;
       const { title, value, date, categoryId } = req.body;
@@ -54,7 +55,7 @@ const transactionController = {
       if (date) updateData.date = date;
       if (categoryId) updateData.categoryId = categoryId;
 
-      await transactionService.updateExpense(expenseId, updateData);
+      await transactionService.updateExpense(req.userId, expenseId, updateData);
 
       res.status(200).json({
         message: "Expense updated successfully",
@@ -66,11 +67,11 @@ const transactionController = {
       });
     }
   },
-  deleteExpense: async (req: Request, res: Response) => {
+  deleteExpense: async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { expenseId } = req.params;
 
-      await transactionService.deleteExpense(expenseId);
+      await transactionService.deleteExpense(req.userId, expenseId);
 
       res.status(200).json({
         message: "Expense deleted successfully",

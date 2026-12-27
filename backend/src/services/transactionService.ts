@@ -170,10 +170,10 @@ const transactionService = {
       },
     });
   },
-  updateExpense: async (expenseUuid: string, updateData: UpdateExpenseData) => {
+  updateExpense: async (userId: number, expenseUuid: string, updateData: UpdateExpenseData) => {
     try {
-      const expense = await prisma.expense.findUnique({
-        where: { uuid: expenseUuid },
+      const expense = await prisma.expense.findFirst({
+        where: { uuid: expenseUuid, userId },
       });
 
       if (!expense) {
@@ -207,10 +207,10 @@ const transactionService = {
       throw createError("Internal error while updating expense", 500);
     }
   },
-  deleteExpense: async (expenseUuid: string) => {
+  deleteExpense: async (userId: number, expenseUuid: string) => {
     try {
-      const expense = await prisma.expense.findUnique({
-        where: { uuid: expenseUuid },
+      const expense = await prisma.expense.findFirst({
+        where: { uuid: expenseUuid, userId },
       });
 
       if (!expense) {

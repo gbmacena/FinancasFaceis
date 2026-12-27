@@ -39,7 +39,7 @@ const authService = {
         throw createError("Incorrect password", 401);
       }
 
-      const accessToken = generateToken({ id: user.id, email: user.email });
+      const accessToken = generateToken({ id: user.id, uuid: user.uuid, email: user.email });
 
       return {
         message: "Login successful",

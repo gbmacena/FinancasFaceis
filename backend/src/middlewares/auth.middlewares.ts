@@ -6,8 +6,9 @@ dotenv.config();
 
 const JWT_SECRET = process.env.JWT_SECRET as string;
 
-interface AuthenticatedRequest extends Request {
-  userId?: string;
+export interface AuthenticatedRequest extends Request {
+  userId?: number;
+  userUuid?: string;
 }
 
 const authMiddleware = (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
@@ -24,15 +25,30 @@ const authMiddleware = (req: AuthenticatedRequest, res: Response, next: NextFunc
   }
 
   jwt.verify(token, JWT_SECRET, (err, decoded) => {
-    if (err) {
+    const payload = decoded as JwtPayload | undefined;
+    if (err || !payload?.id || !payload.uuid) {
       res.status(401).json({ error: "Token inválido" });
       return;
     }
 
-    const payload = decoded as JwtPayload;
     req.userId = payload.id;
+    req.userUuid = payload.uuid;
     next();
   });
+};
+
+/** Para `router.param("userId")`: o usuário da rota tem que ser o do token. */
+export const requireOwner = (
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+  userId: string,
+): void => {
+  if (userId !== req.userUuid) {
+    res.status(403).json({ message: "Access denied" });
+    return;
+  }
+  next();
 };
 
 export default authMiddleware;

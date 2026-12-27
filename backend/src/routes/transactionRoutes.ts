@@ -1,12 +1,13 @@
 import { Router } from "express";
 import transactionController from "../controllers/transactionController";
 import { validate } from "../middlewares/validate.middleware";
-import authMiddleware from "../middlewares/auth.middlewares";
+import authMiddleware, { requireOwner } from "../middlewares/auth.middlewares";
 import { createEntrySchema, createExpenseSchema, updateExpenseSchema } from "../schemas/transactionShema";
 
 const router = Router();
 
 router.use(authMiddleware);
+router.param("userId", requireOwner);
 
 /**
  * @swagger
