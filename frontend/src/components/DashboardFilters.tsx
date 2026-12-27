@@ -13,7 +13,11 @@ interface DashboardFiltersProps {
   categories: Category[];
 }
 
-const AVAILABLE_YEARS = ["2023", "2024", "2025", "2026", "2027", "2028"];
+// De 2023 até onde chegam as parcelas e a recorrência: 5 anos à frente.
+const AVAILABLE_YEARS = Array.from(
+  { length: new Date().getFullYear() + 5 - 2023 + 1 },
+  (_, i) => String(2023 + i),
+);
 
 export function DashboardFilters({
   selectedYear,

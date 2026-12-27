@@ -90,11 +90,13 @@ router.post("/:userId/entries", validate(createEntrySchema), transactionControll
  *                 type: integer
  *               installments:
  *                 type: integer
+ *                 maximum: 60
  *               isRecurring:
  *                 type: boolean
  *               endDate:
  *                 type: string
  *                 format: date
+ *                 description: Até 5 anos depois de date
  *             required:
  *               - title
  *               - valueInCents
