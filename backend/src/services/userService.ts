@@ -76,7 +76,7 @@ const userService = {
               lt: endDate,
             },
           },
-          _sum: { value: true },
+          _sum: { valueInCents: true },
         }),
         prisma.expense.aggregate({
           where: {
@@ -86,7 +86,7 @@ const userService = {
               lt: endDate,
             },
           },
-          _sum: { value: true },
+          _sum: { valueInCents: true },
         }),
       ]);
 
@@ -107,7 +107,7 @@ const userService = {
         select: {
           uuid: true,
           title: true,
-          value: true,
+          valueInCents: true,
           category: {
             select: {
               name: true,
@@ -117,14 +117,15 @@ const userService = {
         },
       });
 
-      const balance = (income._sum.value || 0) - (expenses._sum.value || 0);
+      const incomeInCents = income._sum.valueInCents || 0;
+      const expensesInCents = expenses._sum.valueInCents || 0;
 
       return {
         user: {
           name: user.name,
-          balance,
-          income: income._sum.value || 0,
-          expenses: expenses._sum.value || 0,
+          balanceInCents: incomeInCents - expensesInCents,
+          incomeInCents,
+          expensesInCents,
         },
         expenses: expenseList,
       };

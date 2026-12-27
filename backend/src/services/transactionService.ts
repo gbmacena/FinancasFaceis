@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { splitInstallments } from "../utils/installments";
 import { createError } from "../utils/customError";
 import { CreateExpenseData, typeError } from "../types/index";
 import { EntryData, UpdateExpenseData, CreateExpenseResponse } from "../types/index";
@@ -20,7 +21,7 @@ const transactionService = {
 
       await prisma.entries.create({
         data: {
-          value: data.value,
+          valueInCents: data.valueInCents,
           date: new Date(data.date),
           userId: user.id,
         },
@@ -56,18 +57,6 @@ const transactionService = {
         throw createError("Start date cannot be after end date", 400);
       }
 
-      const recurringExpense = await prisma.recurringExpense.create({
-        data: {
-          userId: user.id,
-          title: expenseData.title,
-          value: expenseData.value,
-          categoryId: expenseData.categoryId || null,
-          nextDueDate: startDate,
-          endDate: endDate,
-          frequency: "monthly",
-        },
-      });
-
       const recurringExpenses = [];
       const startDay = startDate.getUTCDate();
       const startMonth = startDate.getUTCMonth();
@@ -86,11 +75,10 @@ const transactionService = {
 
         recurringExpenses.push({
           title: expenseData.title,
-          value: expenseData.value,
+          valueInCents: expenseData.valueInCents,
           date: currentDate,
           userId: user.id,
           categoryId: expenseData.categoryId || null,
-          recurringExpenseId: recurringExpense.id,
         });
 
         currentMonth += 1;
@@ -100,8 +88,22 @@ const transactionService = {
         }
       }
 
-      await prisma.expense.createMany({
-        data: recurringExpenses,
+      await prisma.$transaction(async (tx) => {
+        const recurringExpense = await tx.recurringExpense.create({
+          data: {
+            userId: user.id,
+            title: expenseData.title,
+            valueInCents: expenseData.valueInCents,
+            categoryId: expenseData.categoryId || null,
+            nextDueDate: startDate,
+            endDate: endDate,
+            frequency: "monthly",
+          },
+        });
+
+        await tx.expense.createMany({
+          data: recurringExpenses.map((expense) => ({ ...expense, recurringExpenseId: recurringExpense.id })),
+        });
       });
 
       return;
@@ -109,10 +111,10 @@ const transactionService = {
 
     if (expenseData.installments && expenseData.installments > 1) {
       const total = expenseData.installments;
-      const installmentValue = expenseData.value / total;
+      const values = splitInstallments(expenseData.valueInCents, total);
       const installments: Array<{
         title: string;
-        value: number;
+        valueInCents: number;
         date: Date;
         userId: number;
         categoryId: number | null;
@@ -135,27 +137,20 @@ const transactionService = {
 
         installments.push({
           title: `${expenseData.title} (Parcela ${i + 1}/${total})`,
-          value: installmentValue,
+          valueInCents: values[i],
           date,
           userId: user.id,
           categoryId: expenseData.categoryId ?? null,
         });
       }
 
-      const createdExpenses = [];
-      for (const installment of installments) {
-        const expense = await prisma.expense.create({ data: installment });
-        createdExpenses.push(expense);
-      }
-
-      const installmentRecords = createdExpenses.map((expense, index) => ({
-        expenseId: expense.id,
-        value: installments[index].value,
-        date: installments[index].date,
-        title: installments[index].title,
-      }));
-
-      await prisma.installment.createMany({ data: installmentRecords });
+      await prisma.$transaction(
+        installments.map(({ title, valueInCents, date, ...owner }) =>
+          prisma.expense.create({
+            data: { title, valueInCents, date, ...owner, installments: { create: { title, valueInCents, date } } },
+          }),
+        ),
+      );
 
       return;
     }
@@ -163,7 +158,7 @@ const transactionService = {
     await prisma.expense.create({
       data: {
         title: expenseData.title,
-        value: expenseData.value,
+        valueInCents: expenseData.valueInCents,
         date: new Date(expenseData.date),
         userId: user.id,
         categoryId: expenseData.categoryId || null,
@@ -227,19 +222,19 @@ const transactionService = {
 
       const totalIncome = await prisma.entries.aggregate({
         where: { userId: expense.userId },
-        _sum: { value: true },
+        _sum: { valueInCents: true },
       });
 
       const totalExpenses = await prisma.expense.aggregate({
         where: { userId: expense.userId },
-        _sum: { value: true },
+        _sum: { valueInCents: true },
       });
 
-      const balance = (totalIncome._sum.value || 0) - (totalExpenses._sum.value || 0);
+      const balanceInCents = (totalIncome._sum.valueInCents || 0) - (totalExpenses._sum.valueInCents || 0);
 
       return {
         message: "Expense deleted successfully",
-        balance,
+        balanceInCents,
       };
     } catch (error) {
       const customError = error as typeError;

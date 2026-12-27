@@ -15,9 +15,9 @@ export function DashboardSummary({ user, mes }: DashboardSummaryProps) {
       </h1>
       <p className="mt-2 mb-5 text-tinta-2">Extrato de {user.name}</p>
       <ContaDoMes
-        entradas={user.income}
-        gastos={Math.abs(user.expenses)}
-        saldo={user.balance}
+        entradas={user.incomeInCents}
+        gastos={Math.abs(user.expensesInCents)}
+        saldo={user.balanceInCents}
       />
     </div>
   );

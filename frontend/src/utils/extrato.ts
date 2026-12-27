@@ -39,7 +39,7 @@ export const nomeDaCategoria = (gasto: Expense) =>
   gasto.category?.name || "Sem categoria";
 
 export const somarGastos = (gastos: Expense[]) =>
-  gastos.reduce((soma, gasto) => soma + Math.abs(gasto.value), 0);
+  gastos.reduce((soma, gasto) => soma + Math.abs(gasto.valueInCents), 0);
 
 export const maisRecentesPrimeiro = (gastos: Expense[]) =>
   [...gastos].sort((a, b) => b.date.localeCompare(a.date));
@@ -48,7 +48,7 @@ export function totaisPorCategoria(gastos: Expense[]) {
   const totais = new Map<string, number>();
   gastos.forEach((gasto) => {
     const nome = nomeDaCategoria(gasto);
-    totais.set(nome, (totais.get(nome) ?? 0) + Math.abs(gasto.value));
+    totais.set(nome, (totais.get(nome) ?? 0) + Math.abs(gasto.valueInCents));
   });
   return [...totais]
     .map(([nome, valor]) => ({ nome, valor }))

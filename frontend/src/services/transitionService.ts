@@ -4,7 +4,7 @@ import { Expense } from "@/types";
 const transactionService = {
   createEntry: async (
     userId: string,
-    entryData: Pick<Expense, "value" | "date">
+    entryData: Pick<Expense, "valueInCents" | "date">
   ): Promise<{ message: string }> => {
     const response = await api.post(
       `/api/transactions/${userId}/entries`,

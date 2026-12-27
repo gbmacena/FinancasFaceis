@@ -36,8 +36,8 @@ export function RelatorioImpresso({
 }: RelatorioImpressoProps) {
   const total = somarGastos(expenses);
   const conta = [
-    ["Entradas", comSinal("+", user.income)],
-    ["Gastos", comSinal("−", Math.abs(user.expenses))],
+    ["Entradas", comSinal("+", user.incomeInCents)],
+    ["Gastos", comSinal("−", Math.abs(user.expensesInCents))],
   ];
 
   return (
@@ -71,10 +71,10 @@ export function RelatorioImpresso({
             <div className="mt-1 flex items-baseline justify-between border-t-2 border-b-[5px] border-black py-2 [border-bottom-style:double]">
               <dt className="text-[12pt]">Saldo do mês</dt>
               <dd
-                className={`largo ${Math.abs(user.balance) < 1e5 ? "text-[24pt]" : "text-[15pt]"}`}
+                className={`largo ${Math.abs(user.balanceInCents) < 1e7 ? "text-[24pt]" : "text-[15pt]"}`}
               >
-                {user.balance < 0 && "−"}
-                {formatNumber(Math.abs(user.balance))}
+                {user.balanceInCents < 0 && "−"}
+                {formatNumber(Math.abs(user.balanceInCents))}
               </dd>
             </div>
           </dl>
@@ -127,7 +127,7 @@ export function RelatorioImpresso({
                   {nomeDaCategoria(gasto)}
                 </td>
                 <td className="numero py-1 pr-1 text-right font-semibold">
-                  −{formatNumber(Math.abs(gasto.value))}
+                  −{formatNumber(Math.abs(gasto.valueInCents))}
                 </td>
               </tr>
             ))}

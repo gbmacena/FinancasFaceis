@@ -18,7 +18,10 @@ import { toast } from "sonner";
 import { PlusIcon } from "lucide-react";
 import { Expense } from "@/types";
 import { useCategories } from "@/hooks/useCategories";
-import { formatCurrency } from "@/utils/formatCurrency";
+import { formatCurrency, lerCentavos } from "@/utils/formatCurrency";
+
+/** Em centavos. A API recusa acima disso. */
+const VALOR_MAXIMO = 1_000_000_000;
 
 type Repeticao = "uma-vez" | "parcelado" | "todo-mes";
 
@@ -31,7 +34,7 @@ export function TransactionDialog({
   const initialFormState = {
     type: "entrada" as "entrada" | "saida",
     title: "",
-    value: 0,
+    valueInCents: 0,
     formattedValue: "R$ 0,00",
     date: "",
     categoryId: undefined,
@@ -78,25 +81,26 @@ export function TransactionDialog({
 
   const handleValueChange = (value: string) => {
     setErroDoValor("");
-    const numericValue = value.replace(/\D/g, "");
-
-    const formattedValue = new Intl.NumberFormat("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    }).format(Number(numericValue) / 100);
+    const valueInCents = lerCentavos(value);
 
     setTransactionData((prev) => ({
       ...prev,
-      value: Number(numericValue) / 100,
-      formattedValue,
+      valueInCents,
+      formattedValue: formatCurrency(valueInCents),
     }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!transactionData.value || transactionData.value <= 0) {
-      setErroDoValor("Digite um valor maior que zero.");
+    const erro =
+      transactionData.valueInCents <= 0
+        ? "Digite um valor maior que zero."
+        : transactionData.valueInCents > VALOR_MAXIMO
+          ? `O valor máximo é ${formatCurrency(VALOR_MAXIMO)}.`
+          : "";
+    if (erro) {
+      setErroDoValor(erro);
       document.getElementById("valor")?.focus();
       return;
     }
@@ -112,13 +116,13 @@ export function TransactionDialog({
 
       if (transactionData.type === "entrada") {
         await transactionService.createEntry(userId, {
-          value: transactionData.value,
+          valueInCents: transactionData.valueInCents,
           date: transactionData.date,
         });
       } else {
         await transactionService.createExpense(userId, {
           title: transactionData.title,
-          value: transactionData.value,
+          valueInCents: transactionData.valueInCents,
           date: transactionData.date,
           categoryId: transactionData.categoryId,
           installments: transactionData.installments ?? 1,
@@ -157,8 +161,8 @@ export function TransactionDialog({
         ? "O valor de cada mês."
         : undefined;
   const dicaDasParcelas =
-    parcelas > 1 && transactionData.value > 0
-      ? `${parcelas} parcelas de ${formatCurrency(transactionData.value / parcelas)}, uma por mês.`
+    parcelas > 1 && transactionData.valueInCents > 0
+      ? `${parcelas} parcelas de ${formatCurrency(Math.round(transactionData.valueInCents / parcelas))}, uma por mês.`
       : "O total é dividido em partes iguais, uma por mês.";
 
   return (

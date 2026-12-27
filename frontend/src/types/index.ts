@@ -1,16 +1,16 @@
 export interface User {
   uuid: string;
   name: string;
-  income: number;
-  expenses: number;
-  balance: number;
+  incomeInCents: number;
+  expensesInCents: number;
+  balanceInCents: number;
 }
 
 export interface Expense {
   uuid: string;
   type?: string;
   title: string;
-  value: number;
+  valueInCents: number;
   isRecurring?: boolean;
   installments?: number;
   /** Vem nula quando o gasto foi gravado sem categoria. */

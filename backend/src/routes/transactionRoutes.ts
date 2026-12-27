@@ -31,13 +31,17 @@ router.param("userId", requireOwner);
  *           schema:
  *             type: object
  *             properties:
- *               value:
- *                 type: number
+ *               valueInCents:
+ *                 type: integer
+ *                 minimum: 1
+ *                 maximum: 1000000000
+ *                 description: Valor em centavos. R$ 12,50 é 1250
+ *                 example: 1250
  *               date:
  *                 type: string
  *                 format: date
  *             required:
- *               - value
+ *               - valueInCents
  *               - date
  *     responses:
  *       400:
@@ -73,8 +77,12 @@ router.post("/:userId/entries", validate(createEntrySchema), transactionControll
  *             properties:
  *               title:
  *                 type: string
- *               value:
- *                 type: number
+ *               valueInCents:
+ *                 type: integer
+ *                 minimum: 1
+ *                 maximum: 1000000000
+ *                 description: Valor em centavos. R$ 12,50 é 1250
+ *                 example: 1250
  *               date:
  *                 type: string
  *                 format: date
@@ -89,7 +97,7 @@ router.post("/:userId/entries", validate(createEntrySchema), transactionControll
  *                 format: date
  *             required:
  *               - title
- *               - value
+ *               - valueInCents
  *               - date
  *     responses:
  *       400:
@@ -125,8 +133,12 @@ router.post("/:userId/expenses", validate(createExpenseSchema), transactionContr
  *             properties:
  *               title:
  *                 type: string
- *               value:
- *                 type: number
+ *               valueInCents:
+ *                 type: integer
+ *                 minimum: 1
+ *                 maximum: 1000000000
+ *                 description: Valor em centavos. R$ 12,50 é 1250
+ *                 example: 1250
  *               date:
  *                 type: string
  *                 format: date

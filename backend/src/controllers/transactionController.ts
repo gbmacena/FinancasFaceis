@@ -7,9 +7,9 @@ const transactionController = {
   createEntry: async (req: Request, res: Response) => {
     try {
       const { userId } = req.params;
-      const { value, date } = req.body;
+      const { valueInCents, date } = req.body;
 
-      const entry = await transactionService.createEntry(userId, { value, date });
+      const entry = await transactionService.createEntry(userId, { valueInCents, date });
 
       res.status(201).json(entry);
     } catch (error) {
@@ -22,11 +22,11 @@ const transactionController = {
   createExpense: async (req: Request, res: Response): Promise<void> => {
     try {
       const { userId } = req.params;
-      const { title, value, date, categoryId, installments, isRecurring, endDate } = req.body;
+      const { title, valueInCents, date, categoryId, installments, isRecurring, endDate } = req.body;
 
       await transactionService.createExpense(userId, {
         title,
-        value,
+        valueInCents,
         date,
         categoryId,
         installments,
@@ -48,11 +48,11 @@ const transactionController = {
   updateExpense: async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { expenseId } = req.params;
-      const { title, value, date, categoryId } = req.body;
+      const { title, valueInCents, date, categoryId } = req.body;
 
-      const updateData: { title?: string; value?: number; date?: string; categoryId?: number } = {};
+      const updateData: { title?: string; valueInCents?: number; date?: string; categoryId?: number } = {};
       if (title) updateData.title = title;
-      if (value) updateData.value = value;
+      if (valueInCents) updateData.valueInCents = valueInCents;
       if (date) updateData.date = date;
       if (categoryId) updateData.categoryId = categoryId;
 

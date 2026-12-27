@@ -120,7 +120,7 @@ export function ExtratoTabela({
                 </td>
               )}
               <td className={`direita numero valor font-semibold ${folga}`}>
-                −{formatNumber(Math.abs(gasto.value))}
+                −{formatNumber(Math.abs(gasto.valueInCents))}
               </td>
               {notas && (
                 <td className="min-w-76 !pl-8 text-[0.9375rem] leading-snug max-xl:hidden">

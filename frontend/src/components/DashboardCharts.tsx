@@ -40,12 +40,12 @@ export function DashboardCharts({
   const maiores = useMemo(
     () =>
       [...expenses]
-        .sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
+        .sort((a, b) => Math.abs(b.valueInCents) - Math.abs(a.valueInCents))
         .slice(0, 5)
         .map((gasto) => ({
           id: gasto.uuid,
           nome: separarParcela(gasto.title).titulo,
-          valor: Math.abs(gasto.value),
+          valor: Math.abs(gasto.valueInCents),
         })),
     [expenses],
   );
