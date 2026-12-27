@@ -1,193 +1,351 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+/*
+  Formulário contínuo: a folha listrada de verde e furada nas bordas em que os
+  extratos eram impressos. Papel, tinta e um marca-texto. Verde escuro só para
+  entrada, vermelho só para alerta.
+*/
+@theme {
+  --color-papel: #fdfefc;
+  --color-faixa: #dcefe0;
+  --color-mesa: #c3d0c6;
+  --color-mesa-2: #aebeb2;
+  --color-tinta: #14231b;
+  --color-tinta-2: #43544a;
+  --color-linha: #b9cbbd;
+  --color-campo: #6f8276;
+  --color-marca: #ffe14d;
+  --color-entrada: #07603c;
+  --color-alerta: #a3211a;
+  --color-alerta-papel: #fbe6e2;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-archivo), "Arial", sans-serif;
+  --radius-peca: 3px;
 }
 
 :root {
-  --radius: 0.75rem;
-  /* Cores principais - Tema claro */
-  --background: 248 250 252;
-  --foreground: 15 23 42;
-  --card: 255 255 255;
-  --card-foreground: 15 23 42;
-  --popover: 255 255 255;
-  --popover-foreground: 15 23 42;
-
-  /* Primary - Verde Crescimento */
-  --primary: 16 185 129;
-  --primary-foreground: 255 255 255;
-
-  /* Secondary - Azul Segurança */
-  --secondary: 30 41 59;
-  --secondary-foreground: 255 255 255;
-
-  /* Accent - Dourado Prosperidade */
-  --accent: 245 158 11;
-  --accent-foreground: 255 255 255;
-
-  --muted: 241 245 249;
-  --muted-foreground: 100 116 139;
-
-  --destructive: 239 68 68;
-  --destructive-foreground: 255 255 255;
-
-  --border: 226 232 240;
-  --input: 226 232 240;
-  --ring: 16 185 129;
-
-  /* Chart colors */
-  --chart-1: 16 185 129;
-  --chart-2: 245 158 11;
-  --chart-3: 59 130 246;
-  --chart-4: 168 85 247;
-  --chart-5: 236 72 153;
-
-  /* Sidebar */
-  --sidebar: 255 255 255;
-  --sidebar-foreground: 15 23 42;
-  --sidebar-primary: 16 185 129;
-  --sidebar-primary-foreground: 255 255 255;
-  --sidebar-accent: 241 245 249;
-  --sidebar-accent-foreground: 15 23 42;
-  --sidebar-border: 226 232 240;
-  --sidebar-ring: 16 185 129;
+  --tira: 14px;
+  --furo: 3.5px;
+  --passo: 24px;
+  --margem: 12px;
+  color-scheme: light;
 }
 
-.dark {
-  /* Cores principais - Tema escuro */
-  --background: 15 23 42;
-  --foreground: 248 250 252;
-  --card: 30 41 59;
-  --card-foreground: 248 250 252;
-  --popover: 30 41 59;
-  --popover-foreground: 248 250 252;
-
-  /* Primary - Verde Crescimento */
-  --primary: 16 185 129;
-  --primary-foreground: 15 23 42;
-
-  /* Secondary - Azul/Cinza escuro */
-  --secondary: 51 65 85;
-  --secondary-foreground: 248 250 252;
-
-  /* Accent - Dourado Prosperidade */
-  --accent: 251 191 36;
-  --accent-foreground: 15 23 42;
-
-  --muted: 51 65 85;
-  --muted-foreground: 148 163 184;
-
-  --destructive: 239 68 68;
-  --destructive-foreground: 248 250 252;
-
-  --border: 51 65 85;
-  --input: 51 65 85;
-  --ring: 16 185 129;
-
-  /* Chart colors - Tema escuro */
-  --chart-1: 16 185 129;
-  --chart-2: 251 191 36;
-  --chart-3: 59 130 246;
-  --chart-4: 168 85 247;
-  --chart-5: 236 72 153;
-
-  /* Sidebar - Tema escuro */
-  --sidebar: 30 41 59;
-  --sidebar-foreground: 248 250 252;
-  --sidebar-primary: 16 185 129;
-  --sidebar-primary-foreground: 15 23 42;
-  --sidebar-accent: 51 65 85;
-  --sidebar-accent-foreground: 248 250 252;
-  --sidebar-border: 51 65 85;
-  --sidebar-ring: 16 185 129;
-}
-
-* {
-  @apply border-border;
-}
-
-body {
-  @apply bg-background text-foreground;
-  font-feature-settings: "rlig" 1, "calt" 1;
-}
-
-/* Animação suave para gradientes */
-@keyframes gradient {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
+@media (min-width: 640px) {
+  :root {
+    --tira: 34px;
+    --furo: 6px;
+    --passo: 32px;
+    --margem: 28px;
   }
 }
 
-/* Efeito de grade no background */
-.bg-grid-white\/10 {
-  background-image: linear-gradient(
-      to right,
-      rgba(255, 255, 255, 0.1) 1px,
-      transparent 1px
-    ),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  background-size: 40px 40px;
+@layer base {
+  html {
+    background: var(--color-mesa);
+  }
+  body {
+    background: var(--color-mesa);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    accent-color: var(--color-tinta);
+    caret-color: var(--color-tinta);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-marca);
+    color: var(--color-tinta);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-tinta);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  select,
+  label:has(input[type="radio"]) {
+    cursor: pointer;
+  }
 }
 
-/* Scrollbar customizada */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+@layer components {
+  /* Tipo: uma família só. O largo é a voz dos títulos e dos números grandes. */
+  .largo {
+    font-stretch: 122%;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .numero {
+    font-variant-numeric: tabular-nums lining-nums;
+    white-space: nowrap;
+  }
+
+  /* A folha. Os furos são furos: deixam ver o que está atrás. */
+  .folha {
+    position: relative;
+    padding-inline: var(--tira);
+    background: linear-gradient(var(--color-papel) 0 0) content-box;
+  }
+  .folha::before,
+  .folha::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: var(--tira);
+    background: radial-gradient(
+        circle at center,
+        transparent var(--furo),
+        var(--color-papel) calc(var(--furo) + 0.6px)
+      )
+      center top / 100% var(--passo);
+    pointer-events: none;
+  }
+  .folha::before {
+    left: 0;
+    border-right: 1px dashed var(--color-linha);
+  }
+  .folha::after {
+    right: 0;
+    border-left: 1px dashed var(--color-linha);
+  }
+  .margem {
+    padding-inline: var(--margem);
+  }
+  /* Onde uma folha se destaca da próxima. */
+  .picote {
+    margin-inline: calc(var(--tira) * -1);
+    border-top: 2px dashed var(--color-mesa-2);
+    position: relative;
+    z-index: 1;
+  }
+  /* Linhas ainda em branco do formulário. */
+  .pauta {
+    --altura: 56px;
+    background: repeating-linear-gradient(
+      var(--color-faixa) 0 var(--altura),
+      var(--color-papel) var(--altura) calc(var(--altura) * 2)
+    );
+  }
+
+  /* Convenção contábil: traço duplo embaixo do total fechado. */
+  .fechado {
+    border-top: 2px solid var(--color-tinta);
+    border-bottom: 6px double var(--color-tinta);
+  }
+
+  .extrato {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .extrato th {
+    padding: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-tinta-2);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .extrato td {
+    padding: 0.375rem 0.5rem;
+    height: 56px;
+    vertical-align: middle;
+  }
+  .extrato :is(th, td):first-child {
+    padding-left: var(--margem);
+  }
+  .extrato :is(th, td):last-child {
+    padding-right: var(--margem);
+  }
+  @media (max-width: 359px) {
+    .extrato :is(th, td) {
+      padding-inline: 0.25rem;
+      font-size: 0.875rem;
+    }
+  }
+  .extrato .direita {
+    text-align: right;
+  }
+  .extrato tbody tr:nth-child(odd) {
+    background: var(--color-faixa);
+  }
+  .extrato tbody tr[data-marcada="true"] .texto-marcado {
+    background: var(--color-marca);
+    box-shadow:
+      0.25em 0 0 var(--color-marca),
+      -0.25em 0 0 var(--color-marca);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding-inline: 1.125rem;
+    border: 2px solid var(--color-tinta);
+    border-radius: var(--radius-peca);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .botao:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  .botao-cheio {
+    background: var(--color-tinta);
+    color: var(--color-papel);
+  }
+  .botao-cheio:hover:not(:disabled) {
+    background: var(--color-marca);
+    color: var(--color-tinta);
+  }
+  .botao-vazado:hover:not(:disabled) {
+    background: var(--color-tinta);
+    color: var(--color-papel);
+  }
+  .botao-alerta {
+    background: var(--color-alerta);
+    border-color: var(--color-alerta);
+    color: var(--color-papel);
+  }
+  .botao-alerta:hover:not(:disabled) {
+    background: var(--color-papel);
+    color: var(--color-alerta);
+  }
+  .botao-icone {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-peca);
+    color: var(--color-tinta-2);
+  }
+  .botao-icone:hover:not(:disabled) {
+    background: var(--color-tinta);
+    color: var(--color-papel);
+  }
+  .botao-icone:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  .elo {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .elo:hover {
+    background: var(--color-marca);
+  }
+
+  .campo {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-campo);
+    border-radius: var(--radius-peca);
+    background-color: var(--color-papel);
+    font-size: 1rem;
+  }
+  .campo::placeholder {
+    color: #5d6f64;
+  }
+  .campo:focus-visible {
+    outline-offset: 0;
+  }
+  .campo[aria-invalid="true"] {
+    border: 2px solid var(--color-alerta);
+  }
+  select.campo {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314231b' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.65rem center;
+    background-repeat: no-repeat;
+    background-size: 18px;
+  }
+
+  /* Escolha entre poucas opções: a escolhida leva marca-texto. */
+  .opcao {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border-radius: var(--radius-peca);
+    font-weight: 600;
+    text-align: center;
+  }
+  .opcao:hover {
+    background: var(--color-papel);
+  }
+  .opcao[aria-pressed="true"],
+  .opcao:has(input:checked) {
+    background: var(--color-marca);
+    font-weight: 800;
+  }
+  .opcao:has(input:focus-visible) {
+    outline: 3px solid var(--color-tinta);
+    outline-offset: 2px;
+  }
+
+  .espera {
+    background: var(--color-mesa);
+    border-radius: 2px;
+    animation: espera 1.4s ease-in-out infinite alternate;
+  }
 }
 
-::-webkit-scrollbar-track {
-  background: rgb(30 41 59);
+@keyframes espera {
+  to {
+    opacity: 0.45;
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgb(71 85 105);
-  border-radius: 5px;
+/* O marca-texto passa uma vez, na abertura da página inicial. */
+@keyframes marcar {
+  from {
+    background-size: 0% 82%;
+  }
+}
+.riscado {
+  background: linear-gradient(var(--color-marca) 0 0) 0 70% / 100% 82% no-repeat;
+  display: inline-block;
+  padding: 0.06em 0.12em 0.04em;
+  margin-left: -0.12em;
+  animation: marcar 0.7s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgb(100 116 139);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+  [data-sonner-toaster] {
+    display: none !important;
+  }
 }
