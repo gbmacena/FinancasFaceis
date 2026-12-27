@@ -31,7 +31,7 @@ export function DashboardHeader({ onTransactionAdded }: DashboardHeaderProps) {
           href="/dashboard"
           className="inline-flex min-h-11 min-w-11 items-center"
         >
-          <Logo className="text-lg max-sm:[&>span]:sr-only sm:text-xl" />
+          <Logo compacto className="text-lg sm:text-xl" />
         </Link>
         <div className="flex items-center gap-2">
           <TransactionDialog onTransactionAdded={onTransactionAdded} />
