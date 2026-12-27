@@ -30,7 +30,9 @@ export function useDashboard(categories: Category[]) {
   const router = useRouter();
 
   useEffect(() => {
-    const currentMonth = new Date().toISOString().slice(0, 7);
+    // Pela data local: em UTC, o mês vira às 21h no Brasil.
+    const hoje = new Date();
+    const currentMonth = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}`;
     setSelectedMonth(currentMonth);
     setSelectedYear(currentMonth.split("-")[0]);
   }, []);
