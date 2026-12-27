@@ -4,6 +4,22 @@
 
 ---
 
+## 🖼️ Telas
+
+### Painel do mês
+
+![Painel do mês, com entradas, gastos, saldo e gastos por categoria](previews/dashboard.png)
+
+### Página inicial
+
+![Página inicial, com um extrato de exemplo](previews/landing-page.png)
+
+### Relatório para imprimir
+
+![Relatório do mês em A4](previews/relatorio.png)
+
+---
+
 ## ✨ Funcionalidades
 
 - ✅ Cadastro de entradas e saídas financeiras
