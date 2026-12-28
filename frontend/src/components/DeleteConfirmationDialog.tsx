@@ -9,7 +9,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { separarParcela } from "@/utils/extrato";
+import { Entry, Expense } from "@/types";
+import { ehGasto, partesDaData, separarParcela } from "@/utils/extrato";
+import { formatCurrency } from "@/utils/formatCurrency";
 
 interface DeleteConfirmationDialogProps {
   open: boolean;
@@ -17,7 +19,7 @@ interface DeleteConfirmationDialogProps {
   onCancel: () => void;
   /** Depois que o diálogo fecha, para decidir onde fica o foco. */
   onClosed?: (event: Event) => void;
-  expenseTitle?: string;
+  item: Expense | Entry | null;
   isLoading?: boolean;
 }
 
@@ -26,17 +28,25 @@ export function DeleteConfirmationDialog({
   onConfirm,
   onCancel,
   onClosed,
-  expenseTitle = "",
+  item,
   isLoading = false,
 }: DeleteConfirmationDialogProps) {
-  const { titulo, parcela } = separarParcela(expenseTitle);
+  if (!item) return null;
+
+  const { titulo, parcela } = ehGasto(item)
+    ? separarParcela(item.title)
+    : {
+        titulo: `${formatCurrency(item.valueInCents)} de ${partesDaData(item.date).inteira}`,
+        parcela: null,
+      };
+  const nome = parcela ? "parcela" : ehGasto(item) ? "gasto" : "entrada";
 
   return (
     <Dialog open={open} onOpenChange={onCancel}>
       <DialogContent onCloseAutoFocus={onClosed}>
         <DialogHeader>
           <DialogTitle>
-            {parcela ? "Excluir esta parcela?" : "Excluir este gasto?"}
+            Excluir {nome === "gasto" ? "este" : "esta"} {nome}?
           </DialogTitle>
           <DialogDescription className="text-lg leading-snug text-tinta">
             <b className="wrap-break-word">{titulo}</b>
@@ -60,11 +70,7 @@ export function DeleteConfirmationDialog({
             onClick={onConfirm}
             disabled={isLoading}
           >
-            {isLoading
-              ? "Excluindo…"
-              : parcela
-                ? "Excluir parcela"
-                : "Excluir gasto"}
+            {isLoading ? "Excluindo…" : `Excluir ${nome}`}
           </Button>
         </DialogFooter>
       </DialogContent>

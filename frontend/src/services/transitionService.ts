@@ -13,6 +13,24 @@ const transactionService = {
     return response.data;
   },
 
+  deleteEntry: async (entryId: string): Promise<{ message: string }> => {
+    const response = await api.delete(`/api/transactions/entries/${entryId}`);
+    return response.data;
+  },
+
+  updateExpense: async (
+    expenseId: string,
+    expenseData: Pick<Expense, "title" | "valueInCents" | "date"> & {
+      categoryId?: number;
+    }
+  ): Promise<{ message: string }> => {
+    const response = await api.put(
+      `/api/transactions/expenses/${expenseId}`,
+      expenseData
+    );
+    return response.data;
+  },
+
   deleteExpense: async (expenseId: string): Promise<{ message: string }> => {
     const response = await api.delete(
       `/api/transactions/expenses/${expenseId}`

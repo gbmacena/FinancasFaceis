@@ -1,4 +1,4 @@
-import { Expense } from "@/types";
+import { Entry, Expense } from "@/types";
 
 const MESES = [
   "janeiro",
@@ -27,6 +27,10 @@ export const comMaiuscula = (texto: string) =>
 export const plural = (n: number, um: string, varios: string) =>
   `${n} ${n === 1 ? um : varios}`;
 
+/** Só gasto tem título. */
+export const ehGasto = (item: Expense | Entry): item is Expense =>
+  "title" in item;
+
 /** A API grava a parcela dentro do título: "Geladeira (Parcela 3/10)". */
 export function separarParcela(titulo: string) {
   const partes = titulo.match(/^(.*) \(Parcela (\d+)\/(\d+)\)$/);
@@ -34,6 +38,10 @@ export function separarParcela(titulo: string) {
     ? { titulo: partes[1], parcela: `Parcela ${partes[2]} de ${partes[3]}` }
     : { titulo, parcela: null };
 }
+
+/** Devolve ao título novo a parcela que estava no título original. */
+export const juntarParcela = (titulo: string, original: string) =>
+  titulo + (original.match(/ \(Parcela \d+\/\d+\)$/)?.[0] ?? "");
 
 export const nomeDaCategoria = (gasto: Expense) =>
   gasto.category?.name || "Sem categoria";

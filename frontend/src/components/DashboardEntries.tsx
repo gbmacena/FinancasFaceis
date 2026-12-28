@@ -1,13 +1,20 @@
+import { Trash2Icon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Entry } from "@/types";
 import { nomeDoMes, partesDaData, plural } from "@/utils/extrato";
-import { formatNumber } from "@/utils/formatCurrency";
+import { formatCurrency, formatNumber } from "@/utils/formatCurrency";
 
 interface DashboardEntriesProps {
   entries: Entry[];
   mes: string;
+  onRemove: (entry: Entry) => void;
 }
 
-export function DashboardEntries({ entries, mes }: DashboardEntriesProps) {
+export function DashboardEntries({
+  entries,
+  mes,
+  onRemove,
+}: DashboardEntriesProps) {
   if (entries.length === 0) return null;
 
   const total = formatNumber(
@@ -19,6 +26,7 @@ export function DashboardEntries({ entries, mes }: DashboardEntriesProps) {
       <div className="picote" />
       <h2
         id="entradas"
+        tabIndex={-1}
         className="margem flex min-h-17 items-center py-3 text-lg font-bold"
       >
         {plural(entries.length, "entrada", "entradas")}
@@ -31,6 +39,9 @@ export function DashboardEntries({ entries, mes }: DashboardEntriesProps) {
           <tr>
             <th scope="col" className="w-full">
               Dia
+            </th>
+            <th scope="col">
+              <span className="sr-only">Ações</span>
             </th>
             <th scope="col" className="direita">
               Valor (R$)
@@ -53,6 +64,17 @@ export function DashboardEntries({ entries, mes }: DashboardEntriesProps) {
                     </span>
                   </time>
                 </td>
+                <td className="max-md:!px-0">
+                  <Button
+                    id={`excluir-${entrada.uuid}`}
+                    variant="icon"
+                    onClick={() => onRemove(entrada)}
+                    title="Excluir"
+                    aria-label={`Excluir entrada de ${formatCurrency(entrada.valueInCents)}, ${data.inteira}`}
+                  >
+                    <Trash2Icon className="size-[1.125rem]" />
+                  </Button>
+                </td>
                 <td className="direita numero valor font-semibold text-entrada">
                   +{formatNumber(entrada.valueInCents)}
                 </td>
@@ -62,7 +84,11 @@ export function DashboardEntries({ entries, mes }: DashboardEntriesProps) {
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row" className="!py-5 !text-base !text-tinta">
+            <th
+              scope="row"
+              colSpan={2}
+              className="!py-5 !text-base !text-tinta"
+            >
               Total de entradas
             </th>
             <td className="direita numero valor-total font-extrabold text-entrada">

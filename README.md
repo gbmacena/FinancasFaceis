@@ -24,6 +24,7 @@ Controle de gastos pessoais em forma de extrato: mostra o que entrou, o que saiu
 - Compara os gastos com o mês anterior, no total e por categoria
 - Divide compras em até 60 parcelas
 - Repete gastos mensais por até 5 anos
+- Edita gastos e exclui gastos e entradas
 - Gera o relatório do mês em PDF
 
 ## Como funciona

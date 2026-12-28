@@ -39,6 +39,9 @@ const createExpense = (user: TestUser, data: object) =>
     body: { title: "Compra", valueInCents: 10000, date: "2026-01-31", categoryId: 1, ...data },
   });
 
+const createEntry = (user: TestUser, body: object) =>
+  call("POST", `/transactions/${user.uuid}/entries`, { token: user.token, body });
+
 const dashboard = async (user: TestUser, month: string) =>
   (await call("GET", `/users/${user.uuid}/dashboard?month=${month}`, { token: user.token })).body;
 
@@ -76,6 +79,54 @@ test("ninguém lê nem altera os dados de outra pessoa", async () => {
   assert.equal((await call("PUT", path, { token, body: { title: "x", date: "2026-01-31" } })).status, 404);
   assert.equal((await call("DELETE", path, { token })).status, 404);
   assert.equal((await call("DELETE", path, { token: ana.token })).status, 200);
+
+  await createEntry(ana, entry);
+  const [income] = (await dashboard(ana, "2026-01")).entries;
+  assert.equal((await call("DELETE", `/transactions/entries/${income.uuid}`, { token })).status, 404);
+  assert.equal((await dashboard(ana, "2026-01")).entries.length, 1);
+});
+
+test("editar um gasto muda só ele e refaz o saldo do mês", async () => {
+  const user = await createUser();
+  await createExpense(user, { installments: 2 });
+  const [first] = (await dashboard(user, "2026-01")).expenses;
+  const path = `/transactions/expenses/${first.uuid}`;
+  const body = { title: "Mercado (Parcela 1/2)", valueInCents: 4000, date: "2026-01-10", categoryId: 2 };
+
+  assert.equal((await call("PUT", path, { token: user.token, body: { ...body, title: "" } })).status, 400);
+  assert.equal((await call("PUT", path, { token: user.token, body })).status, 200);
+
+  const january = await dashboard(user, "2026-01");
+  assert.deepEqual(january.expenses, [
+    {
+      uuid: first.uuid,
+      title: body.title,
+      valueInCents: 4000,
+      category: january.expenses[0].category,
+      date: "2026-01-10T00:00:00.000Z",
+    },
+  ]);
+  assert.notEqual(january.expenses[0].category.name, first.category.name);
+  assert.equal(january.user.balanceInCents, -4000);
+  assert.equal((await dashboard(user, "2026-02")).expenses[0].valueInCents, 5000);
+
+  const copy = await prisma.installment.findFirstOrThrow({ where: { expense: { uuid: first.uuid } } });
+  assert.deepEqual([copy.title, copy.valueInCents], [body.title, 4000]);
+});
+
+test("excluir uma entrada tira só ela e refaz o saldo do mês", async () => {
+  const user = await createUser();
+  await createEntry(user, { valueInCents: 5000, date: "2026-01-05" });
+  await createEntry(user, { valueInCents: 700, date: "2026-01-06" });
+  const [, older] = (await dashboard(user, "2026-01")).entries;
+  const path = `/transactions/entries/${older.uuid}`;
+
+  assert.equal((await call("DELETE", path, { token: user.token })).status, 200);
+  assert.equal((await call("DELETE", path, { token: user.token })).status, 404);
+
+  const january = await dashboard(user, "2026-01");
+  assert.deepEqual(january.entries.map((entry: { valueInCents: number }) => entry.valueInCents), [700]);
+  assert.equal(january.user.balanceInCents, 700);
 });
 
 test("login responde igual para e-mail sem conta e senha errada", async () => {
@@ -102,10 +153,7 @@ test("parcelas de uma compra no dia 31 fecham o total e caem no último dia do m
 test("0,10 + 0,20 - 0,30 dá saldo zero, em centavos", async () => {
   const user = await createUser();
   for (const valueInCents of [10, 20]) {
-    await call("POST", `/transactions/${user.uuid}/entries`, {
-      token: user.token,
-      body: { valueInCents, date: "2026-01-01" },
-    });
+    await createEntry(user, { valueInCents, date: "2026-01-01" });
   }
   await createExpense(user, { valueInCents: 30 });
   const january = await dashboard(user, "2026-01");

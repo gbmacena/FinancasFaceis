@@ -65,7 +65,7 @@ export const updateExpenseSchema = z.object({
     expenseId: z.string().uuid("Invalid expense UUID format"),
   }),
   body: z.object({
-    title: z.string().optional(),
+    title: z.string().min(1, "Title is required").optional(),
     valueInCents: valueInCents.optional(),
     date: z.string().refine((date) => !isNaN(Date.parse(date)), "Invalid date format"),
     categoryId: z.number().int("Category ID must be an integer").optional(),

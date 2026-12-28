@@ -14,6 +14,7 @@ interface DashboardExpensesProps {
   destaque: Destaque;
   /** Verdadeiro enquanto o mês escolhido ainda não chegou. */
   desatualizado: boolean;
+  onEdit: (expense: Expense) => void;
   onRemove: (expense: Expense) => void;
   onPrint: () => void;
   onLimparCategoria: () => void;
@@ -25,6 +26,7 @@ export function DashboardExpenses({
   categoria,
   destaque,
   desatualizado,
+  onEdit,
   onRemove,
   onPrint,
   onLimparCategoria,
@@ -87,6 +89,7 @@ export function DashboardExpenses({
           mes={mes}
           categoria={categoria}
           destaque={destaque}
+          onEdit={onEdit}
           onRemove={onRemove}
         />
       )}

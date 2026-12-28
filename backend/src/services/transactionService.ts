@@ -34,6 +34,11 @@ const transactionService = {
       throw createError("Internal error while creating entry", 500);
     }
   },
+  deleteEntry: async (userId: number, entryUuid: string) => {
+    // O dono entra no filtro: entrada de outra pessoa é como se não existisse.
+    const { count } = await prisma.entries.deleteMany({ where: { uuid: entryUuid, userId } });
+    if (count === 0) throw createError("Entry not found", 404);
+  },
   createExpense: async (userId: string, expenseData: CreateExpenseData): Promise<CreateExpenseResponse | void> => {
     const user = await prisma.user.findUnique({ where: { uuid: userId } });
     if (!user) throw createError("User not found", 404);
@@ -183,11 +188,16 @@ const transactionService = {
         }
       }
 
+      const date = updateData.date ? new Date(updateData.date) : undefined;
       const updatedExpense = await prisma.expense.update({
         where: { uuid: expenseUuid },
         data: {
           ...updateData,
-          date: updateData.date ? new Date(updateData.date) : undefined,
+          date,
+          // A cópia da parcela acompanha o gasto.
+          installments: {
+            updateMany: { where: {}, data: { title: updateData.title, valueInCents: updateData.valueInCents, date } },
+          },
         },
       });
 
