@@ -55,6 +55,31 @@ router.post("/:userId/entries", validate(createEntrySchema), transactionControll
 
 /**
  * @swagger
+ * /transactions/entries/{entryId}:
+ *   delete:
+ *     summary: Deletar uma entrada
+ *     tags:
+ *       - Transações
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - name: entryId
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Entrada deletada com sucesso
+ *       404:
+ *         description: Entrada não encontrada
+ *       500:
+ *         description: Erro interno do servidor
+ */
+router.delete("/entries/:entryId", transactionController.deleteEntry);
+
+/**
+ * @swagger
  * /transactions/{userId}/expenses:
  *   post:
  *     summary: Criar uma nova despesa

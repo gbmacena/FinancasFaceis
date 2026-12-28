@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Trash2Icon } from "lucide-react";
+import { PencilIcon, Trash2Icon } from "lucide-react";
 import { ExtratoTabela } from "./ExtratoTabela";
 import type { Destaque } from "./DashboardCharts";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ interface DashboardTableProps {
   mes: string;
   categoria?: string;
   destaque: Destaque;
+  onEdit: (expense: Expense) => void;
   onRemove: (expense: Expense) => void;
 }
 
@@ -25,6 +26,7 @@ export function DashboardTable({
   mes,
   categoria,
   destaque,
+  onEdit,
   onRemove,
 }: DashboardTableProps) {
   const emOrdem = useMemo(() => maisRecentesPrimeiro(expenses), [expenses]);
@@ -40,15 +42,28 @@ export function DashboardTable({
           : destaque?.id === gasto.uuid
       }
       acoes={(gasto) => (
-        <Button
-          id={`excluir-${gasto.uuid}`}
-          variant="icon"
-          onClick={() => onRemove(gasto)}
-          title="Excluir"
-          aria-label={`Excluir ${gasto.title}`}
-        >
-          <Trash2Icon className="size-[1.125rem]" />
-        </Button>
+        <>
+          <Button
+            id={`editar-${gasto.uuid}`}
+            variant="icon"
+            className="w-7 min-[360px]:w-9 md:w-11"
+            onClick={() => onEdit(gasto)}
+            title="Editar"
+            aria-label={`Editar ${gasto.title}`}
+          >
+            <PencilIcon className="size-[1.125rem]" />
+          </Button>
+          <Button
+            id={`excluir-${gasto.uuid}`}
+            variant="icon"
+            className="w-7 min-[360px]:w-9 md:w-11"
+            onClick={() => onRemove(gasto)}
+            title="Excluir"
+            aria-label={`Excluir ${gasto.title}`}
+          >
+            <Trash2Icon className="size-[1.125rem]" />
+          </Button>
+        </>
       )}
     />
   );

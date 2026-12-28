@@ -29,10 +29,12 @@ export default function DashboardPage() {
     showSkeleton,
     hasError,
     fetchDashboard,
-    handleDeleteExpense,
+    handleDelete,
+    handleEditExpense,
     handlePrint,
     activeSearchQuery,
     deleteConfirmationModal,
+    editModal,
   } = useDashboard(categories);
 
   const hasActiveFilters =
@@ -102,7 +104,8 @@ export default function DashboardPage() {
                   categoria={dashboardData.category}
                   destaque={mostrarGraficos ? destaque : null}
                   desatualizado={isStale}
-                  onRemove={handleDeleteExpense}
+                  onEdit={handleEditExpense}
+                  onRemove={handleDelete}
                   onPrint={handlePrint}
                   onLimparCategoria={() => setSelectedCategory(null)}
                 />
@@ -110,6 +113,7 @@ export default function DashboardPage() {
                   <DashboardEntries
                     entries={dashboardData.entries}
                     mes={dashboardData.month}
+                    onRemove={handleDelete}
                   />
                 )}
               </div>
@@ -133,6 +137,7 @@ export default function DashboardPage() {
           </div>
         </main>
         {deleteConfirmationModal}
+        {editModal}
       </div>
 
       {dashboardData && !hasError && !isStale && (

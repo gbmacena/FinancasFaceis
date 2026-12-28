@@ -19,6 +19,19 @@ const transactionController = {
       });
     }
   },
+  deleteEntry: async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      await transactionService.deleteEntry(req.userId, req.params.entryId);
+
+      res.status(200).json({ message: "Entry deleted successfully" });
+    } catch (error) {
+      const customError = error as typeError;
+      if (!customError.statusCode) console.error("Erro interno ao excluir entrada:", error);
+      res.status(customError.statusCode || 500).json({
+        message: customError.statusCode ? customError.message : "Internal error while deleting entry",
+      });
+    }
+  },
   createExpense: async (req: Request, res: Response): Promise<void> => {
     try {
       const { userId } = req.params;

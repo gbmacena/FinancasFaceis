@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { CampoCategoria } from "@/components/CampoCategoria";
+import { CampoValor, erroNoValor } from "@/components/CampoValor";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,10 +20,8 @@ import { toast } from "sonner";
 import { PlusIcon } from "lucide-react";
 import { Expense } from "@/types";
 import { useCategories } from "@/hooks/useCategories";
-import { formatCurrency, lerCentavos } from "@/utils/formatCurrency";
+import { formatCurrency } from "@/utils/formatCurrency";
 
-/** Em centavos. A API recusa acima disso. */
-const VALOR_MAXIMO = 1_000_000_000;
 const PARCELAS_MAXIMO = 60;
 const ANOS_MAXIMO = 5;
 
@@ -43,7 +43,6 @@ export function TransactionDialog({
     type: "entrada" as "entrada" | "saida",
     title: "",
     valueInCents: 0,
-    formattedValue: "R$ 0,00",
     date: "",
     categoryId: undefined,
     installments: undefined,
@@ -53,7 +52,6 @@ export function TransactionDialog({
   const [transactionData, setTransactionData] = useState<
     Omit<Expense, "uuid" | "category"> & {
       categoryId?: number;
-      formattedValue?: string;
     }
   >(initialFormState);
   const [repeticao, setRepeticao] = useState<Repeticao>("uma-vez");
@@ -93,26 +91,10 @@ export function TransactionDialog({
     }));
   };
 
-  const handleValueChange = (value: string) => {
-    setErroDoValor("");
-    const valueInCents = lerCentavos(value);
-
-    setTransactionData((prev) => ({
-      ...prev,
-      valueInCents,
-      formattedValue: formatCurrency(valueInCents),
-    }));
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const erro =
-      transactionData.valueInCents <= 0
-        ? "Digite um valor maior que zero."
-        : transactionData.valueInCents > VALOR_MAXIMO
-          ? `O valor máximo é ${formatCurrency(VALOR_MAXIMO)}.`
-          : "";
+    const erro = erroNoValor(transactionData.valueInCents);
     if (erro) {
       setErroDoValor(erro);
       document.getElementById("valor")?.focus();
@@ -245,29 +227,15 @@ export function TransactionDialog({
             ))}
           </fieldset>
 
-          <Field
-            id="valor"
-            rotulo="Valor"
-            dica={ehGasto ? dicaDoValor : undefined}
+          <CampoValor
+            valor={transactionData.valueInCents}
+            onValor={(centavos) => {
+              setErroDoValor("");
+              handleChange("valueInCents", centavos);
+            }}
+            dica={dicaDoValor}
             erro={erroDoValor}
-          >
-            <Input
-              id="valor"
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              value={transactionData.formattedValue || ""}
-              onChange={(e) => handleValueChange(e.target.value)}
-              aria-describedby={descricao(
-                "valor",
-                erroDoValor,
-                ehGasto && dicaDoValor,
-              )}
-              aria-invalid={Boolean(erroDoValor)}
-              required
-              className="numero largo min-h-18 text-right text-[clamp(2rem,9vw,2.75rem)]"
-            />
-          </Field>
+          />
 
           {ehGasto && (
             <Field id="titulo" rotulo="Descrição">
@@ -301,26 +269,11 @@ export function TransactionDialog({
               />
             </Field>
             {ehGasto && (
-              <Field id="categoria" rotulo="Categoria">
-                <select
-                  id="categoria"
-                  className="campo"
-                  value={transactionData.categoryId || ""}
-                  onChange={(e) =>
-                    handleChange("categoryId", Number(e.target.value))
-                  }
-                  required
-                >
-                  <option value="" disabled>
-                    Escolha a categoria
-                  </option>
-                  {categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
+              <CampoCategoria
+                categorias={categories}
+                escolhida={transactionData.categoryId}
+                onEscolher={(id) => handleChange("categoryId", id)}
+              />
             )}
           </div>
 

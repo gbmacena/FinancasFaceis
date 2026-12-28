@@ -8,9 +8,11 @@ import { User, Entry, Expense, Category } from "@/types";
 import {
   type Comparacao,
   compararComAnterior,
+  ehGasto,
   mesAnterior,
 } from "@/utils/extrato";
 import { DeleteConfirmationDialog } from "@/components/DeleteConfirmationDialog";
+import { EditExpenseDialog } from "@/components/EditExpenseDialog";
 
 export function useDashboard(categories: Category[]) {
   const [selectedMonth, setSelectedMonth] = useState<string>("");
@@ -27,13 +29,19 @@ export function useDashboard(categories: Category[]) {
   } | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [expenseToDelete, setExpenseToDelete] = useState<Expense | null>(null);
+  const [itemToDelete, setItemToDelete] = useState<Expense | Entry | null>(
+    null,
+  );
   const [isDeleting, setIsDeleting] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [expenseToEdit, setExpenseToEdit] = useState<Expense | null>(null);
+  // Cada abertura monta o formulário de novo, com os dados do gasto.
+  const [editCount, setEditCount] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [isSlow, setIsSlow] = useState(false);
   const [hasError, setHasError] = useState(false);
   const lastRequest = useRef(0);
-  const deletedRef = useRef(false);
+  const rowGoneRef = useRef(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -129,42 +137,64 @@ export function useDashboard(categories: Category[]) {
     (dashboardData.month !== selectedMonthKey ||
       dashboardData.category !== selectedCategoryName);
 
-  const handleDeleteExpense = (expense: Expense) => {
-    setExpenseToDelete(expense);
+  const handleDelete = (item: Expense | Entry) => {
+    setItemToDelete(item);
     setDeleteDialogOpen(true);
   };
 
-  const confirmDeleteExpense = async () => {
-    if (!expenseToDelete) return;
+  const confirmDelete = async () => {
+    if (!itemToDelete) return;
 
+    const gasto = ehGasto(itemToDelete);
     setIsDeleting(true);
     try {
-      await transactionService.deleteExpense(expenseToDelete.uuid);
-      toast.success("Gasto excluído.");
+      if (gasto) await transactionService.deleteExpense(itemToDelete.uuid);
+      else await transactionService.deleteEntry(itemToDelete.uuid);
+      toast.success(gasto ? "Gasto excluído." : "Entrada excluída.");
       fetchDashboard();
-      deletedRef.current = true;
+      rowGoneRef.current = true;
       setDeleteDialogOpen(false);
     } catch {
-      toast.error("Não foi possível excluir o gasto. Tente de novo.");
+      toast.error(
+        `Não foi possível excluir ${gasto ? "o gasto" : "a entrada"}. Tente de novo.`,
+      );
     } finally {
       setIsDeleting(false);
     }
   };
 
-  const cancelDeleteExpense = () => {
-    setDeleteDialogOpen(false);
+  const handleEditExpense = (expense: Expense) => {
+    setExpenseToEdit(expense);
+    setEditCount((n) => n + 1);
+    setEditDialogOpen(true);
   };
 
-  // Cancelou: o foco volta ao botão da linha. Excluiu: a linha some e o foco
-  // vai para o título da lista.
-  const handleDeleteDialogClosed = (event: Event) => {
-    event.preventDefault();
-    const botao = deletedRef.current
-      ? null
-      : document.getElementById(`excluir-${expenseToDelete?.uuid}`);
-    deletedRef.current = false;
-    (botao ?? document.getElementById("gastos"))?.focus();
+  const handleEdited = (mes: string) => {
+    fetchDashboard();
+    // Com filtro, trocar a categoria também tira a linha da lista.
+    rowGoneRef.current =
+      mes !== dashboardData?.month || Boolean(dashboardData.category);
+    setEditDialogOpen(false);
   };
+
+  // A linha continua na lista: o foco volta ao botão dela. A linha sumiu: o
+  // foco vai para o título da lista. Sem mais entradas, a lista delas some.
+  const devolverFoco = (event: Event, botao: string, lista: string) => {
+    event.preventDefault();
+    const destino = rowGoneRef.current ? lista : botao;
+    rowGoneRef.current = false;
+    (
+      document.getElementById(destino) ?? document.getElementById("gastos")
+    )?.focus();
+  };
+
+  const listaDoExcluido =
+    itemToDelete &&
+    !ehGasto(itemToDelete) &&
+    (dashboardData?.entries.some(({ uuid }) => uuid !== itemToDelete.uuid) ??
+      false)
+      ? "entradas"
+      : "gastos";
 
   const handlePrint = () => {
     if (!dashboardData || isStale) return;
@@ -189,17 +219,33 @@ export function useDashboard(categories: Category[]) {
     showSkeleton: !dashboardData || (isStale && isSlow),
     hasError,
     fetchDashboard,
-    handleDeleteExpense,
+    handleDelete,
+    handleEditExpense,
     handlePrint,
     activeSearchQuery,
     deleteConfirmationModal: (
       <DeleteConfirmationDialog
         open={deleteDialogOpen}
-        onConfirm={confirmDeleteExpense}
-        onCancel={cancelDeleteExpense}
-        onClosed={handleDeleteDialogClosed}
-        expenseTitle={expenseToDelete?.title}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteDialogOpen(false)}
+        onClosed={(event) =>
+          devolverFoco(event, `excluir-${itemToDelete?.uuid}`, listaDoExcluido)
+        }
+        item={itemToDelete}
         isLoading={isDeleting}
+      />
+    ),
+    editModal: expenseToEdit && (
+      <EditExpenseDialog
+        key={editCount}
+        gasto={expenseToEdit}
+        categorias={categories}
+        open={editDialogOpen}
+        onCancel={() => setEditDialogOpen(false)}
+        onSaved={handleEdited}
+        onClosed={(event) =>
+          devolverFoco(event, `editar-${expenseToEdit.uuid}`, "gastos")
+        }
       />
     ),
   };
